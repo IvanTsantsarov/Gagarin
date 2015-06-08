@@ -4,7 +4,7 @@
 #
 #-------------------------------------------------
 
-QT       += core gui
+QT       += core gui sql printsupport network
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -13,8 +13,42 @@ TEMPLATE = app
 
 
 SOURCES += main.cpp\
-        mainwindow.cpp
+        mainwindow.cpp \
+    dialoglogin.cpp \
+    tools/common.cpp \
+    tools/commongui.cpp \
+    tools/csv.cpp \
+    tools/dialogwait.cpp \
+    tools/sql.cpp \
+    tools/suggestbox.cpp \
+    tools/barcode.cpp \
+    tools/qftp.cpp \
+    tools/qurlinfo.cpp \
+    sqltools.cpp
 
-HEADERS  += mainwindow.h
+HEADERS  += mainwindow.h \
+    dialoglogin.h \
+    tools/common.h \
+    tools/commongui.h \
+    tools/csv.h \
+    tools/dialogwait.h \
+    tools/sql.h \
+    tools/suggestbox.h \
+    globals.h \
+    tools/barcode.h \
+    tools/qftp.h \
+    tools/qurlinfo.h \
+    sqltools.h
 
-FORMS    += mainwindow.ui
+FORMS    += mainwindow.ui \
+    dialoglogin.ui \
+    tools/dialogwait.ui
+
+DISTFILES += \
+    etc/settings.ini \
+    etc/images/icon.png \
+    etc/db/fill.sql \
+    etc/db/init.sql
+
+RESOURCES += \
+    resource.qrc

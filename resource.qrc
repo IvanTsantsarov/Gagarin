@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/">
+        <file>etc/images/icon.png</file>
+        <file>etc/settings.ini</file>
+        <file>etc/db/fill.sql</file>
+        <file>etc/db/init.sql</file>
+    </qresource>
+</RCC>

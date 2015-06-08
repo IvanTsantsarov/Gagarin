@@ -1,0 +1,176 @@
+/****************************************** USERS ******************************************/
+INSERT INTO user_type("name") VALUES('Администратор');
+INSERT INTO user_type("name") VALUES('Конфигуратор');
+INSERT INTO user_type("name") VALUES('Мениджър');
+INSERT INTO user_type("name") VALUES('Посетител');
+
+/*pass is md5 sum*/
+INSERT INTO "user"("name", "pass", id_user_type) VALUES('admin', '202cb962ac59075b964b07152d234b70', '1' ); /*pass=123*/
+INSERT INTO "user"("name", "pass", id_user_type) VALUES('config', '202cb962ac59075b964b07152d234b70', '2' ); /*pass=123*/
+INSERT INTO "user"("name", "pass", id_user_type) VALUES('manager', '202cb962ac59075b964b07152d234b70', '2' ); /*pass=123*/
+INSERT INTO "user"("name", "pass", id_user_type) VALUES('user', '202cb962ac59075b964b07152d234b70', '2' ); /*pass=123*/
+
+
+/****************************************** EVENTS ******************************************/
+INSERT INTO event(id, "name") VALUES('0','Неизвестно събитие');
+INSERT INTO event(id, "name") VALUES('1','Старт');
+INSERT INTO event(id, "name") VALUES('2','Стоп');
+INSERT INTO event(id, "name") VALUES('3','Системна грешка');
+INSERT INTO event(id, "name") VALUES('4','Вход');
+INSERT INTO event(id, "name") VALUES('5','Изход');
+INSERT INTO event(id, "name") VALUES('6','Съобщение');
+INSERT INTO event(id, "name") VALUES('7','Задача Избрана');
+INSERT INTO event(id, "name") VALUES('8','Задача Стартирана');
+INSERT INTO event(id, "name") VALUES('9','Задача Завършена');
+INSERT INTO event(id, "name") VALUES('10','Задача Отказана');
+INSERT INTO event(id, "name") VALUES('11','Подготовка Стартирана');
+INSERT INTO event(id, "name") VALUES('12','Подготовка Завършена');
+INSERT INTO event(id, "name") VALUES('13','Прекъсване Стартирано');
+INSERT INTO event(id, "name") VALUES('14','Прекъсване Завършено');
+INSERT INTO event(id, "name") VALUES('15','Зареждане на Суровина');
+INSERT INTO event(id, "name") VALUES('16','Продукция');
+
+
+/****************************************** SURVEYS ******************************************/
+/* offprint = 1 */
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Прочетох технологичната карта');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Материалите отговарят изцяло на заложените в технологичната карта');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Попълнени записи (За мастила, лакове, контролни съобщения и т.н.)');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Използвания лак отговаря изцяло на заложения в технологичната карта и е разбъркан');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Вискозитета нa лака отговаря на посочения на опаковката му');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Отпечатъкът отговаря визуално на еталона (мостра, пруферна разпечатка и др.)');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Пасер');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Правилно позициониране на лаковата форма');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Механични настройки - събиране на листа');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Сушилни включени, ако са специфицирани данни-отговарят');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Талк ОК');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Системата разпръсква добре, ако са специфицирани данни-отговарят');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 1, 0, false, 'Данни от овлажняващата система OK');
+
+/* hotprint = 2 */
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 2, 0, false,'Прочетох технологичната карта');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 2, 0, false,'Пасер');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 2, 0, false,'Плътен и чист отпечатък');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 2, 0, false,'Проверени 20 последователни листа за отсъствие на паразитен отпечатък');
+
+/* Bonding = 3*/
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 3, 0, false,'Запис в дневника за лепило');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 3, 0, false,'Няма вътрешни слепвания');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 3, 0, false,'Няма прекъсвания на лепилния шев');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 3, 0, false,'Няма наранявания на опаковките от преминаването им през машината');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 3, 0, false,'Няма натрупвания от лепило и др. замърсявания по транспортния път');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 3, 0, false,'Няма зацапвания на опаковките от преминаването им по транспортния път');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 3, 0, false,'Няма зацапвания на опаковките от преминаването им през машината');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 3, 0, false,'Няма необходимост от допълн. ръчна проверка');
+
+/* Punching = 4 */
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 4, 0, false,'Прочетох технологичната карта');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 4, 0, false,'Пасер');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 4, 0, false,'Събиране, продреждане и др.');
+
+/* Packing = 5 */
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 5, 0, false,'Опаковане според спецификация (ако има за артикула)');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 5, 0, false,'Етикети и маркиране според изисквания');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 5, 0, false,'Спазени специфични изисквания(ако има такива)');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 5, 0, false,'Фолиране, ъгли, капаци');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 5, 0, false,'Визуална крайна проверка на опаковането');
+
+/* Straight = 6 */
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Прочетох технологичната карта');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Материалите отговарят изцяло на заложените в технологичната карта');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Попълнени записи (за мастила, лакове, контролни съобщения и т.н.)');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Използвания лак отговаря изцяло на заложения в технологичната карта и е разбъркан');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Вискозитета н алака отговаря на посочения на опаковката му');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Отпечатъкът отговаря визуално на еталона (мостра, пруферна разпечатка и др.)');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Пасер');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Правилно позоциониране на алаковата форма');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Механични настройки - събиране на листа');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Сушилни включени, ако са специфицирани данни-отговарят');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Талк ОК');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Системата разпръсква добре, ако са специфицирани данни-отговарят');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 6, 0, false,'Данни от овлажняващата система ОК');
+
+/* Windows = 7 */
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Прочетох технологичната карта');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Материалите отговарят изцяло на заложените в технологичната карта ');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Попълнени записи (за мастила, лакове, контролни съобщения и т.н.)');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Използвания лак отговаря изцяло на заложения в технологичната карта и е разбъркан');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Вискозитета на лака отговаря на посочения на опаковката му');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Отпечатъкът отговаря визуално на еталона (мостра, пруферна разпечатка и др.)');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Пасер');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Правилно позоциониране на алаковата форма');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Механични настройки - събиране на листа');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Сушилни включени, ако са специфицирани данни-отговарят');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Талк ОК');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Системата разпръсква добре, ако са специфицирани данни-отговарят');
+INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'Данни от овлажняващата система ОК');
+
+/****************************************** PRINTERS ******************************************/
+INSERT INTO printer("name", ip) VALUES('DCP-7065DN','192.168.0.30');
+
+/****************************************** MACHINES ******************************************/
+INSERT INTO machine("type", "name", ip, id_printer) VALUES('1','R706','192.168.0.101', '1');
+INSERT INTO machine("type", "name", ip, id_printer) VALUES('1','R905','192.168.0.121', '1');
+INSERT INTO machine("type", "name", ip, id_printer) VALUES('1','R705','192.168.0.103', '1');
+INSERT INTO machine("type", "name", ip, id_printer) VALUES('2','BOBST 102','192.168.0.104', '1');
+INSERT INTO machine("type", "name", ip, id_printer) VALUES('2','BOBST 130','192.168.0.105', '1');
+
+/****************************************** WORKERS ******************************************/
+INSERT INTO worker(id_internal, "name", pin, machines ) VALUES('2891','Владимир Иванов','0000', '{0, 1}');
+INSERT INTO worker(id_internal, "name", pin, machines ) VALUES('1025','Николай Герасимов','0000',  '{0, 1}');
+INSERT INTO worker(id_internal, "name", pin, machines ) VALUES('1990','Станимир Пеев','0000',  '{0, 1}');
+INSERT INTO worker(id_internal, "name", pin, machines ) VALUES('320','Мариян Велев','0000',  '{0, 1}');
+
+/****************************************** REASONS FOR INTERRUPT ******************************************/
+INSERT INTO reason( id_machine, "desc" ) VALUES('1','ЛИПСА НА РЕЗЕРВЕН ВАЛЯК');
+INSERT INTO reason( id_machine, "desc" ) VALUES('1','ЗАСЕДНАЛА ГУМА');
+INSERT INTO reason( id_machine, "desc" ) VALUES('1','ЛИПСА НА ТАЛК');
+INSERT INTO reason( id_machine, "desc" ) VALUES('1','ДРУГА ПРИЧИНА');
+
+INSERT INTO reason( id_machine, "desc" ) VALUES('2','ЛИПСА НА РЕЗЕРВЕН ВАЛЯК');
+INSERT INTO reason( id_machine, "desc" ) VALUES('2','ЗАСЕДНАЛА ГУМА');
+INSERT INTO reason( id_machine, "desc" ) VALUES('2','ЛИПСА НА ТАЛК');
+INSERT INTO reason( id_machine, "desc" ) VALUES('2','ДРУГА ПРИЧИНА');
+
+
+/****************************************** PRODUCT TYPES ******************************************/
+INSERT INTO product_type("name" ) VALUES('Пачки');
+INSERT INTO product_type("name" ) VALUES('Изрезки');
+INSERT INTO product_type("name" ) VALUES('Етикети');
+INSERT INTO product_type("name" ) VALUES('Кутии');
+
+/****************************************** PACKAGE TYPES ******************************************/
+INSERT INTO package_type("name" ) VALUES('-');
+INSERT INTO package_type("name" ) VALUES('HLP');
+INSERT INTO package_type("name" ) VALUES('RC');
+INSERT INTO package_type("name" ) VALUES('Slim');
+INSERT INTO package_type("name" ) VALUES('Сасиб');
+INSERT INTO package_type("name" ) VALUES('КБД');
+INSERT INTO package_type("name" ) VALUES('10 къса');
+INSERT INTO package_type("name" ) VALUES('Странични');
+
+
+/****************************************** MATERIALS ******************************************/
+INSERT INTO material("name" ) VALUES('Копърлайт 124х76');
+INSERT INTO material("name" ) VALUES('Картон 127х50');
+
+/****************************************** CLIENTS ******************************************/
+INSERT INTO client("name" ) VALUES('Булгартабак');
+INSERT INTO client("name" ) VALUES('ЗЗ Варна');
+INSERT INTO client("name" ) VALUES('Милка България');
+
+/****************************************** TASKS ******************************************/
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
+            VALUES('2','2', '1', '400000', '400000','1', '1', 'Кутии за бонбони', '1', '2', 'някаква забележка', now());
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
+        VALUES('1','1','1', '220000', '220000', '1', '1', 'Victory Black', '1', '3', 'просто забележка', now());
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
+                VALUES('1','2','1', '350000', '350000', '1', '1', 'Victory Ultra', '2', '1', 'без забележка', now());
+
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
+            VALUES('2','2', '2', '350000', '350000','1', '1', 'Кутии за памперси', '1', '2', 'някаква забележка', now());
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
+        VALUES('1','1','2', '380000', '380000', '1', '1', 'Victory Black Slim', '1', '3', 'просто забележка', now());
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
+                VALUES('1','2','2', '230000', '230000', '1', '1', 'Victory Ultra Light', '2', '1', 'без забележка', now());
+
