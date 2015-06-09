@@ -2,6 +2,7 @@
 #define DIALOGLOGIN_H
 
 #include <QDialog>
+#include "globals.h"
 
 namespace Ui {
 class DialogLogin;
@@ -11,10 +12,11 @@ class DialogLogin : public QDialog
 {
     Q_OBJECT
 
-    int mUserType;
+    UserType mUserType;
 public:
     explicit DialogLogin(QWidget *parent = 0);
     ~DialogLogin();
+
 
 private slots:
     void on_buttonBox_accepted();

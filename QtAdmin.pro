@@ -24,7 +24,8 @@ SOURCES += main.cpp\
     tools/barcode.cpp \
     tools/qftp.cpp \
     tools/qurlinfo.cpp \
-    sqltools.cpp
+    sqltools.cpp \
+    mainwindow_tabcongif.cpp
 
 HEADERS  += mainwindow.h \
     dialoglogin.h \

@@ -13,7 +13,12 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
     void fillMachines();
+    bool checkConfigFields();
+    void fillConfigTables();
+
+
     void fillTasks();
+    int getSelectedTask(bool isMsgBox = true);
 public:
     explicit MainWindow(QWidget *parent = 0);
     ~MainWindow();
@@ -22,6 +27,7 @@ public:
 protected:
     void resizeEvent(QResizeEvent * event);
     void showEvent(QShowEvent * event);
+
 
 private slots:
     void on_comboMachine_currentIndexChanged(int index);
@@ -39,6 +45,8 @@ private slots:
     void on_btnTaskEdit_clicked();
 
     void on_btnTaskAdd_clicked();
+
+    void on_spinQuantity_valueChanged(int arg1);
 
 private:
     Ui::MainWindow *ui;

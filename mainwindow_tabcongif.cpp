@@ -1,0 +1,230 @@
+#include "mainwindow.h"
+#include "ui_mainwindow.h"
+
+#include "globals.h"
+#include "sqltools.h"
+#include "tools/sql.h"
+#include "tools/commongui.h"
+#include "tools/common.h"
+
+void MainWindow::fillMachines()
+{
+    SqlResult r = gpSql->queryFast("SELECT id, \"name\" FROM machine");
+    CommonGUI::comboFill(ui->comboMachine, r.getQuery(), 1, 0);
+}
+
+void MainWindow::fillConfigTables()
+{
+    // clients
+    SqlResult r1 = gpSql->queryFast("SELECT id, \"name\" FROM client");
+    CommonGUI::comboFill(ui->comboClient, r1.getQuery(), 1, 0);
+
+    // materials
+    SqlResult r2 = gpSql->queryFast("SELECT id, \"name\" FROM material");
+    CommonGUI::comboFill(ui->comboMaterial, r2.getQuery(), 1, 0);
+
+    // product types
+    SqlResult r3 = gpSql->queryFast("SELECT id, \"name\" FROM product_type");
+    CommonGUI::comboFill(ui->comboProductType, r3.getQuery(), 1, 0);
+
+    // package types
+    SqlResult r4 = gpSql->queryFast("SELECT id, \"name\" FROM package_type");
+    CommonGUI::comboFill(ui->comboPackageType, r4.getQuery(), 1, 0);
+}
+
+
+bool MainWindow::checkConfigFields()
+{
+    if( ui->editProduct->text().isEmpty() )
+    {
+        CommonGUI::showError("Полето с Артикул не може да бъде празно!");
+        ui->editProduct->setFocus();
+        return false;
+    }
+
+    int quantity = ui->spinQuantity->value();
+    int remains = ui->spinRemains->value();
+
+    if( remains > quantity )
+    {
+        CommonGUI::showError("Количеството не може да е по-малко от оставащото количество!");
+        ui->spinQuantity->setFocus();
+        return false;
+    }
+
+    return true;
+}
+
+
+void MainWindow::fillTasks()
+{
+    int id_machine = ui->comboMachine->currentData().toInt();
+
+    Common::setDateTimeFormat("dd.MM.yyyy");
+
+    QString argFilter = ui->checkFilterDate->isChecked() ?
+                QString("AND t.dt >= to_date('%1','DD.MM.YYYY') AND t.dt <= to_date('%2','DD.MM.YYYY')"  )
+                .arg(ui->dateFilterFrom->date().toString("dd.MM.yyyy"))
+                .arg(ui->dateFilterTo->date().toString("dd.MM.yyyy"))
+                                                               : "";
+
+    SqlTools::tableFill( ui->tableTasks,
+
+              QString("SELECT t.id, c.id, m.id, t.quantity, t.remains, t.id_product_type, t.id_package_type, c.name, t.product, m.name, t.quantity, t.remains, t.note, t.dt "
+                      "FROM task as t "
+                      "LEFT JOIN client as c ON t.id_client = c.id "
+                      "LEFT JOIN material as m ON t.id_material = m.id "
+                      "WHERE t.id_machine = ? AND (t.status=1 OR t.status=2 OR t.status=3) %1 "
+                      "ORDER by dt").arg(argFilter),
+                       Sql::ARGS1(id_machine),
+                       7, true );
+    CommonGUI::tableAdjustColumns(ui->tableTasks);
+}
+
+
+
+int MainWindow::getSelectedTask(bool isMsgBox)
+{
+    QList<QTableWidgetItem*> ls = ui->tableTasks->selectedItems();
+    if( ls.count() < 1)
+    {
+        if( isMsgBox)
+            CommonGUI::showError("Няма селектирана задача!");
+        return -1;
+    }
+
+    return CommonGUI::tableGetItemData(ls.first()).toInt();
+}
+
+void MainWindow::on_comboMachine_currentIndexChanged(int index)
+{
+    fillTasks();
+}
+
+void MainWindow::on_tableTasks_itemActivated(QTableWidgetItem *item)
+{
+    if( !item)
+        return;
+
+    int row = item->row();
+
+    ui->comboClient->setCurrentIndex(ui->tableTasks->item(row, 1)->data(Qt::UserRole).toInt() - 1);
+    ui->editProduct->setText(ui->tableTasks->item(row, 1)->text());
+    ui->comboMaterial->setCurrentIndex(ui->tableTasks->item(row, 2)->data(Qt::UserRole).toInt() - 1);
+    ui->spinQuantity->setValue(ui->tableTasks->item(row, 3)->data(Qt::UserRole).toInt());
+    ui->spinRemains->setValue(ui->tableTasks->item(row, 4)->data(Qt::UserRole).toInt());
+    ui->comboProductType->setCurrentIndex(ui->tableTasks->item(row, 5)->data(Qt::UserRole).toInt() - 1);
+    ui->comboPackageType->setCurrentIndex(ui->tableTasks->item(row, 6)->data(Qt::UserRole).toInt() - 1);
+    ui->editNote->setText(ui->tableTasks->item(row, 5)->text());
+    ui->date->setDate(QDate::fromString(ui->tableTasks->item(row, 6)->text(), "dd.MM.yyyy"));
+}
+
+void MainWindow::on_checkFilterDate_toggled(bool )
+{
+    fillTasks();
+}
+
+void MainWindow::on_dateFilterFrom_userDateChanged(const QDate &date)
+{
+    fillTasks();
+}
+
+void MainWindow::on_dateFilterTo_userDateChanged(const QDate &date)
+{
+    fillTasks();
+}
+
+void MainWindow::on_btnTastDelete_clicked()
+{
+    int id_task = getSelectedTask();
+    if( id_task < 0)
+        return;
+
+    if( !CommonGUI::showQuestion("Желаете ли да изтриете текущата избрана задача?") )
+        return;
+
+    SqlResult r = gpSql->queryFast("UPDATE task SET status = 0 WHERE id = ?", Sql::ARGS1(id_task));
+    if( r.isError() )
+    {
+        CommonGUI::showError("Грешка при изтриването на селектираната задача!");
+        Common::printEmpty("MainWindow::on_btnTastDelete_clicked()");
+        return;
+    }
+
+    fillTasks();
+
+}
+
+void MainWindow::on_btnTaskEdit_clicked()
+{
+    int id_task = getSelectedTask();
+    if( id_task < 0)
+        return;
+
+    if( !checkConfigFields())
+        return ;
+
+    if( !CommonGUI::showQuestion("Желаете ли да промените текущата избрана задача?") )
+        return;
+
+
+
+    SqlResult r = gpSql->queryFast("UPDATE task SET id_client=?, id_material=?, quantity=?, remains=?, product = ?, id_product_type = ?, id_package_type = ?, note = ?, dt = ? "
+                                   "WHERE id = ?",
+                                   Sql::ARGS10( ui->comboClient->currentData().toInt(),     // id_client
+                                               ui->comboMaterial->currentData().toInt(),    // id_material
+                                               ui->spinQuantity->value(),               // quantity
+                                               ui->spinRemains->value(),                // remains
+                                               ui->editProduct->text(),                 // product
+                                               ui->comboProductType->currentData().toInt(), // id_product_type
+                                               ui->comboPackageType->currentData().toInt(), // id_package_type
+                                               ui->editNote->text(),                    // note
+                                               ui->date->date(),                        // dt
+                                               id_task));
+    if( r.isError() )
+    {
+        CommonGUI::showError("Грешка при изтриването на селектираната задача!");
+        Common::printEmpty("MainWindow::on_btnTastDelete_clicked()");
+        return;
+    }
+
+    fillTasks();
+}
+
+void MainWindow::on_btnTaskAdd_clicked()
+{
+    if( !checkConfigFields())
+        return;
+
+    if( !CommonGUI::showQuestion("Желаете ли да добавите нова задача от текущите попълнени полета?") )
+        return;
+
+    SqlResult r = gpSql->queryFast("INSERT INTO "
+                                   "task( id_client, id_material, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt) "
+                                   "VALUES( ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?) "
+                                   "WHERE id_machine = ?",
+                                   Sql::ARGS11( ui->comboClient->currentData().toInt(), // id_client
+                                               ui->comboMaterial->currentData().toInt(),// id_material
+                                               ui->spinQuantity->value(),               // quantity
+                                               ui->spinRemains->value(),                // remains
+                                               1,                                       // circulacions
+                                               ui->editProduct->text(),                 // product
+                                               ui->comboProductType->currentData().toInt(), // id_product_type
+                                               ui->comboPackageType->currentData().toInt(), // id_package_type
+                                               ui->editNote->text(),                    // note
+                                               ui->date->date(),                        // dt
+                                               ui->comboMachine->currentData().toInt()));// id_machine
+    if( r.isError() )
+    {
+        CommonGUI::showError("Грешка при добавяне на задача!");
+        Common::printEmpty("MainWindow::on_btnTastAddclicked()");
+        return;
+    }
+
+    fillTasks();
+}
+
+void MainWindow::on_spinQuantity_valueChanged(int arg1)
+{
+    ui->spinRemains->setValue(arg1);
+}

@@ -63,5 +63,14 @@ enum MachineType
     mtWindows = 7,
 };
 
+enum UserType
+{
+    uNobody = 0,
+    uAdmin = 1,
+    uConfig = 2,
+    uManager = 3,
+    uVisitor = 4
+};
+
 #endif // GLOBALS
 
