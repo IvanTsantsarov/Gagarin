@@ -3,6 +3,7 @@ INSERT INTO user_type("name") VALUES('Администратор');
 INSERT INTO user_type("name") VALUES('Конфигуратор');
 INSERT INTO user_type("name") VALUES('Мениджър');
 INSERT INTO user_type("name") VALUES('Посетител');
+INSERT INTO user_type("name") VALUES('Супер админ');
 
 /*pass is md5 sum*/
 INSERT INTO "user"("name", "pass", id_user_type) VALUES('admin', '202cb962ac59075b964b07152d234b70', '1' ); /*pass=123*/
