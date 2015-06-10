@@ -25,7 +25,8 @@ SOURCES += main.cpp\
     tools/qftp.cpp \
     tools/qurlinfo.cpp \
     sqltools.cpp \
-    mainwindow_tabcongif.cpp
+    mainwindow_tabcongif.cpp \
+    mainwindow_tabadmin.cpp
 
 HEADERS  += mainwindow.h \
     dialoglogin.h \

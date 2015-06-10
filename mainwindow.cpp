@@ -1,7 +1,14 @@
+#include  <QTextTableFormat>
+#include  <QPrinter>
+#include  <QPrintDialog>
+#include  <QTextTable>
+#include  <QTextBrowser>
+#include  <QAbstractTextDocumentLayout>
+#include  <QTextCursor>
+#include  <QRect>
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#include "dialoglogin.h"
 
 #include "globals.h"
 #include "sqltools.h"
@@ -14,25 +21,27 @@ MainWindow* gpMainWindow;
 
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
+    mLogin(this),
     ui(new Ui::MainWindow)
 {
     gpMainWindow = this;
 
     ui->setupUi(this);
 
-    DialogLogin dlg(this);
+    logout();
+
 
     CommonGUI::tableCreateColumns(ui->tableTasks, "Клиент|Артикул|Материал|Количество|Оставащо к-во|Забележка|Дата");
-
-    if( dlg.exec() != QDialog::Accepted)
-        close();
 
     if( !gpSql->openFromIniFile(INI_FILE_PATH))
     {
         Common::printError(QString("Opening file %1").arg(INI_FILE_PATH));
         CommonGUI::showError("При отваряне на файла с настройките.");
-        return ;
+        close();
+        return;
     }
+
+    login();
 
     fillMachines();
     fillConfigTables();
@@ -47,6 +56,54 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
+bool MainWindow::login()
+{
+    if( mLogin.isLogged() )
+    {
+        if( !CommonGUI::showQuestion("Сигурни ли сте, че искате да се входирате с друг потребител?"))
+            return true;
+        logout();
+    }
+
+    UserType userType = mLogin.loginDlg();
+    if( userType == uNobody)
+        return false;
+
+    QWidget* tab = NULL;
+    QString title;
+    switch(userType)
+    {
+        case uAdmin: tab = ui->tabAdmin; title = "Администратор"; break;
+        case uConfig: tab = ui->tabConfig; title = "Конфигуратор";  break;
+        case uManager: break;
+        case uVisitor: break;
+        case uSuper:
+            ui->tabMain->insertTab(0, ui->tabAdmin, "Админ");
+            ui->tabMain->insertTab(1, ui->tabConfig, "Конфиг");
+        return true;
+    }
+
+    if( tab)
+    {
+        ui->tabMain->insertTab(0, tab, title);
+        return true;
+    }
+
+
+    Common::printError( QString("MainWindow::login(): return UserType (%1) is uknown! Check DB!").arg(userType));
+    CommonGUI::showError("Базата данни е невалидна! Моля свържете се с Администратора!");
+    return false;
+}
+
+void MainWindow::logout()
+{
+    int count = ui->tabMain->count();
+    for( int i = 0; i < count; i ++)
+        ui->tabMain->removeTab(0);
+
+    mLogin.logout();
+}
+
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
     CommonGUI::tableAdjustColumns(ui->tableTasks);
@@ -57,3 +114,82 @@ void MainWindow::showEvent(QShowEvent *event)
     CommonGUI::tableAdjustColumns(ui->tableTasks);
 }
 
+
+void MainWindow::on_action_triggered()
+{
+    login();
+}
+
+void MainWindow::on_action_3_triggered()
+{
+    if( !CommonGUI::showQuestion("Сигурни ли сте, че искате да се затворите програмата?"))
+        return;
+
+    close();
+}
+
+void MainWindow::on_btnDBInit_clicked()
+{
+    if( !CommonGUI::showQuestion("Сигурни ли сте, че искате преинициализирате базата данни? ВНИМАНИЕ! Това ще унищожи всичката запазена информация!"))
+        return;
+
+    gpSql->execFile(":etc/db/init.sql");
+    gpSql->execFile(":etc/db/fill.sql");
+}
+
+void MainWindow::on_btnPrint_clicked()
+{
+    QPrinter printer(QPrinter::HighResolution);
+    printer.setPaperSize(QPrinter::A4);
+    printer.setOrientation(QPrinter::Landscape);
+    printer.newPage();
+
+    QPrintDialog dlg(&printer);
+    dlg.setWindowTitle("Принтиране на наряд");
+    if( dlg.exec() != QDialog::Accepted)
+        return;
+
+    QTextTableFormat tableFormat;
+    tableFormat.setCellPadding(2);
+    tableFormat.setHeaderRowCount(1);
+    tableFormat.setBorderStyle(QTextFrameFormat::BorderStyle_Solid);
+    tableFormat.setBorder(1);
+
+    QTextBrowser* tb = new QTextBrowser(this);
+    QTextCursor cursor = tb->textCursor();
+    cursor.movePosition(QTextCursor::Start);
+
+    // title format
+    QTextCharFormat charFormat;
+    QFont titleFont(charFormat.font());
+    titleFont.setPointSize(26);
+    charFormat.setFont(titleFont);
+
+    // cell char format
+    QTextCharFormat cellFormat;
+    QFont cellFont(cellFormat.font());
+    cellFont.setPointSize(14);
+    cellFormat.setFont(cellFont);
+
+
+    cursor.setCharFormat(charFormat);
+    QString dateStr = ui->dateFilterFrom->date().toString("dd.MM.yyyy");
+    cursor.insertText(QString("Наряд за %1, %2\n\n").arg(dateStr).arg(ui->comboMachine->currentText()) );
+
+    QTextTable* table = cursor.insertTable(ui->tableTasks->rowCount(), ui->tableTasks->columnCount());
+    table->setFormat(tableFormat);
+
+    for( int row = 0; row < ui->tableTasks->rowCount(); row ++)
+    {
+        for( int col = 0; col < ui->tableTasks->columnCount(); col ++)
+        {
+            QTextTableCell cell = table->cellAt(row, col);
+            cell.setFormat(cellFormat);
+            cell.firstCursorPosition().insertText(ui->tableTasks->item(row, col)->text());
+        }
+    }
+
+    table->document()->print(&printer);
+
+    delete tb;
+}

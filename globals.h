@@ -69,7 +69,8 @@ enum UserType
     uAdmin = 1,
     uConfig = 2,
     uManager = 3,
-    uVisitor = 4
+    uVisitor = 4,
+    uSuper = 5
 };
 
 #endif // GLOBALS

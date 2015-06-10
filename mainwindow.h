@@ -2,6 +2,8 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include "dialoglogin.h"
+
 class QTableWidgetItem;
 
 namespace Ui {
@@ -11,6 +13,9 @@ class MainWindow;
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
+
+    DialogLogin mLogin;
+
 
     void fillMachines();
     bool checkConfigFields();
@@ -23,6 +28,8 @@ public:
     explicit MainWindow(QWidget *parent = 0);
     ~MainWindow();
 
+    bool login();
+    void logout();
 
 protected:
     void resizeEvent(QResizeEvent * event);
@@ -47,6 +54,14 @@ private slots:
     void on_btnTaskAdd_clicked();
 
     void on_spinQuantity_valueChanged(int arg1);
+
+    void on_action_triggered();
+
+    void on_action_3_triggered();
+
+    void on_btnDBInit_clicked();
+
+    void on_btnPrint_clicked();
 
 private:
     Ui::MainWindow *ui;
