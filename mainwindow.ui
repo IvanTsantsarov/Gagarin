@@ -530,6 +530,9 @@
               </property>
              </widget>
             </item>
+            <item row="1" column="2">
+             <widget class="QLineEdit" name="editNote"/>
+            </item>
             <item row="1" column="1">
              <widget class="QSpinBox" name="spinRemains">
               <property name="maximum">
@@ -554,8 +557,32 @@
               </property>
              </widget>
             </item>
-            <item row="1" column="2">
-             <widget class="QLineEdit" name="editNote"/>
+            <item row="1" column="3">
+             <widget class="QComboBox" name="comboConfigImages"/>
+            </item>
+            <item row="0" column="3">
+             <widget class="QLabel" name="label_19">
+              <property name="text">
+               <string>Приложения:</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="4">
+             <widget class="QPushButton" name="btnConfigImageAdd">
+              <property name="text">
+               <string>Добави</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="4">
+             <widget class="QPushButton" name="btnConfigImageDelete">
+              <property name="text">
+               <string>Изтрий </string>
+              </property>
+             </widget>
             </item>
            </layout>
           </item>

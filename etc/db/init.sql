@@ -116,6 +116,16 @@ CREATE TABLE task
     CONSTRAINT pkey_task PRIMARY KEY (id)
 );
 
+CREATE TABLE image
+(
+    id SERIAL,
+    id_task int,
+    title character varying(200),
+    data bytea,
+    CONSTRAINT pkey_image PRIMARY KEY (id)
+);
+
+
 CREATE TABLE event
 (
     id smallint NOT NULL UNIQUE,

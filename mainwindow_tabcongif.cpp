@@ -228,3 +228,15 @@ void MainWindow::on_spinQuantity_valueChanged(int arg1)
 {
     ui->spinRemains->setValue(arg1);
 }
+
+void MainWindow::on_btnConfigImageAdd_clicked()
+{
+    int id_task = getSelectedTask();
+    if( id_task < 0)
+        return;
+}
+
+void MainWindow::on_btnConfigImageDelete_clicked()
+{
+
+}

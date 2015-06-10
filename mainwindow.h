@@ -63,6 +63,10 @@ private slots:
 
     void on_btnPrint_clicked();
 
+    void on_btnConfigImageAdd_clicked();
+
+    void on_btnConfigImageDelete_clicked();
+
 private:
     Ui::MainWindow *ui;
 };
