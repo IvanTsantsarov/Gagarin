@@ -15,6 +15,7 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
     DialogLogin mLogin;
+    QString mIconPath;
 
 
     void fillMachines();
@@ -24,6 +25,7 @@ class MainWindow : public QMainWindow
 
     void fillTasks();
     int getSelectedTask(bool isMsgBox = true);
+    void configTaskSelected(QTableWidgetItem *item);
 public:
     explicit MainWindow(QWidget *parent = 0);
     ~MainWindow();
@@ -38,8 +40,6 @@ protected:
 
 private slots:
     void on_comboMachine_currentIndexChanged(int index);
-
-    void on_tableTasks_itemActivated(QTableWidgetItem *item);
 
     void on_checkFilterDate_toggled(bool);
 
@@ -66,6 +66,10 @@ private slots:
     void on_btnConfigImageAdd_clicked();
 
     void on_btnConfigImageDelete_clicked();
+
+    void on_tableTasks_itemSelectionChanged();
+
+    void on_tabMain_currentChanged(int index);
 
 private:
     Ui::MainWindow *ui;

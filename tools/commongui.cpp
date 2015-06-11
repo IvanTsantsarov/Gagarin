@@ -419,7 +419,7 @@ QString CommonGUI::askForDir(QString dirStr, QString title, QStandardPaths::Stan
 QString CommonGUI::askForPath(QString dirStr, QString fileNameFilter, QString title, QString fileName)
 {
     if( dirStr.isEmpty() )
-        dirStr = QStandardPaths::displayName(QStandardPaths::DocumentsLocation) + QDir::separator();
+        dirStr = QDir::home().absolutePath() + QDir::separator() + QStandardPaths::displayName(QStandardPaths::DocumentsLocation) + QDir::separator();
 
     QDir dir(dirStr);
     if( !dir.exists())

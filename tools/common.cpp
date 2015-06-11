@@ -184,6 +184,19 @@ QString Common::fileReadAll(QString path)
     return text;
 }
 
+QByteArray Common::fileReadAllBin(QString path)
+{
+    QFile f(path);
+    if(!f.open(QFile::ReadOnly))
+    {
+        Common::printError( QString("Common::fileReadAll: Opening file: %1").arg(path) );
+        return QByteArray();
+    }
+
+    return f.readAll();
+}
+
+
 void Common::setDateFormat(QString dateFormat)
 {
       gDateFormat = dateFormat;

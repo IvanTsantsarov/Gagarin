@@ -48,6 +48,9 @@ MainWindow::MainWindow(QWidget *parent) :
 
     ui->dateFilterFrom->setDate(QDate::currentDate());
     ui->dateFilterTo->setDate(QDate::currentDate().addDays(1));
+    ui->listImages->setIconSize(QSize(256, 256));
+
+    ui->groupTask->setEnabled(false);
 }
 
 
@@ -192,4 +195,15 @@ void MainWindow::on_btnPrint_clicked()
     table->document()->print(&printer);
 
     delete tb;
+}
+
+
+
+void MainWindow::on_tabMain_currentChanged(int index)
+{
+    QWidget* widget = ui->tabMain->currentWidget();
+    if( widget == ui->tabConfig )
+    {
+        CommonGUI::tableAdjustColumns(ui->tableTasks);
+    }
 }

@@ -78,6 +78,7 @@ void MainWindow::fillTasks()
                       "ORDER by dt").arg(argFilter),
                        Sql::ARGS1(id_machine),
                        7, true );
+
     CommonGUI::tableAdjustColumns(ui->tableTasks);
 }
 
@@ -101,10 +102,22 @@ void MainWindow::on_comboMachine_currentIndexChanged(int index)
     fillTasks();
 }
 
-void MainWindow::on_tableTasks_itemActivated(QTableWidgetItem *item)
+void MainWindow::on_tableTasks_itemSelectionChanged()
+{
+    configTaskSelected(ui->tableTasks->selectedItems().first());
+}
+
+void MainWindow::configTaskSelected(QTableWidgetItem *item)
 {
     if( !item)
+    {
+        ui->groupTask->setEnabled(false);
         return;
+    }
+
+    int id_task = getSelectedTask();
+
+    ui->groupTask->setEnabled(true);
 
     int row = item->row();
 
@@ -117,6 +130,33 @@ void MainWindow::on_tableTasks_itemActivated(QTableWidgetItem *item)
     ui->comboPackageType->setCurrentIndex(ui->tableTasks->item(row, 6)->data(Qt::UserRole).toInt() - 1);
     ui->editNote->setText(ui->tableTasks->item(row, 5)->text());
     ui->date->setDate(QDate::fromString(ui->tableTasks->item(row, 6)->text(), "dd.MM.yyyy"));
+
+    SqlResult r = gpSql->queryFast("SELECT id, title, data FROM image WHERE id_task=?", Sql::ARGS1(id_task));
+    if( r.isError())
+    {
+        CommonGUI::showError("Грешка при четенето от базата данни!");
+        return;
+    }
+
+    ui->listImages->clear();
+    // fill images
+    for( int row = 0; row < r.rowsCount(); row ++)
+    {
+        QPixmap pixmap;
+        if(!pixmap.loadFromData(r.byName("data", row).toByteArray()))
+        {
+            CommonGUI::showError("Невалидно изображение!");
+            return;
+        }
+
+        QIcon icon(pixmap);
+
+        QListWidgetItem* item = new QListWidgetItem(icon, r.byName("title", row).toString() );
+        item->setData(Qt::UserRole, r.byName("id", row).toInt());
+        ui->listImages->addItem(item);
+    }
+
+
 }
 
 void MainWindow::on_checkFilterDate_toggled(bool )
@@ -234,9 +274,61 @@ void MainWindow::on_btnConfigImageAdd_clicked()
     int id_task = getSelectedTask();
     if( id_task < 0)
         return;
+
+    mIconPath = CommonGUI::askForPath(mIconPath, "*.jpg *.png");
+    if( mIconPath.isEmpty())
+        return;
+
+    QByteArray data = Common::fileReadAllBin(mIconPath);
+    QFileInfo fi(mIconPath);
+
+
+    QPixmap pixmap;
+    if(!pixmap.loadFromData(data, fi.suffix().toUpper().toLatin1()) )
+    {
+        mIconPath = fi.dir().path();
+        CommonGUI::showError("Невалидно изображение!");
+        return;
+    }
+
+    QIcon icon(pixmap);
+
+    SqlResult r = gpSql->queryFast("INSERT INTO image(id_task, title, data) VALUES(?, ?, ?) RETURNING id", Sql::ARGS3(id_task, fi.baseName(), data));
+    if( r.isError())
+    {
+        mIconPath = fi.dir().path();
+        CommonGUI::showError("Възникна грешка при добавяне на изображението към базата данни! Моля, опитайте след малко пак или се свържете с Администратора.");
+        return;
+    }
+
+    mIconPath = fi.dir().path();
+
+    QListWidgetItem* item = new QListWidgetItem(icon, fi.baseName() );
+    item->setData(Qt::UserRole, r.byIndex(0));
+    ui->listImages->addItem(item);
 }
 
 void MainWindow::on_btnConfigImageDelete_clicked()
 {
+    QListWidgetItem* item = ui->listImages->currentItem();
+    if( !item)
+    {
+        CommonGUI::showError("Моля изберете изображение!");
+        return;
+    }
 
+    if( !CommonGUI::showQuestion("Желаете ли да изтриете избраното изображение?") )
+        return;
+
+   int id_image = item->data(Qt::UserRole).toInt();
+
+   SqlResult r = gpSql->queryFast("DELETE FROM image WHERE id=?", Sql::ARGS1(id_image));
+   if( r.isError())
+   {
+       CommonGUI::showError("Възникна грешка при изтриване на изображението от базата данни! Моля, опитайте след малко пак или се свържете с Администратора.");
+       return;
+   }
+
+   ui->listImages->removeItemWidget(item);
+   delete item;
 }

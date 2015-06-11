@@ -38,11 +38,13 @@ public:
     static QString chooseUniqueFileName(QDir dir, QString base = "noname", QString extension = "txt");
     static QString getVersionString();
     static QString fileReadAll(QString path);
+    static QByteArray fileReadAllBin(QString path);
     static void setDateFormat(QString dateFormat);
     static void setTimeFormat(QString timeFormat);
     static void setDateTimeFormat(QString dateTimeFormat);
 
     static QString getCurrentIP();
+
 };
 
 #endif
