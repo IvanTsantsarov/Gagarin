@@ -5,6 +5,7 @@
 #include "dialoglogin.h"
 
 class QTableWidgetItem;
+class QListWidgetItem;
 
 namespace Ui {
 class MainWindow;
@@ -70,6 +71,10 @@ private slots:
     void on_tableTasks_itemSelectionChanged();
 
     void on_tabMain_currentChanged(int index);
+
+    void on_btnImageRename_clicked();
+
+    void on_listImages_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous);
 
 private:
     Ui::MainWindow *ui;

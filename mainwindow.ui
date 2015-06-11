@@ -620,6 +620,16 @@
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_5">
                <item>
+                <widget class="QLineEdit" name="editImageName"/>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnImageRename">
+                 <property name="text">
+                  <string>Преименувай</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
                 <spacer name="horizontalSpacer_6">
                  <property name="orientation">
                   <enum>Qt::Horizontal</enum>

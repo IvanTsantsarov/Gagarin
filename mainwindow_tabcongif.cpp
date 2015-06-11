@@ -109,6 +109,8 @@ void MainWindow::on_tableTasks_itemSelectionChanged()
 
 void MainWindow::configTaskSelected(QTableWidgetItem *item)
 {
+    ui->editImageName->clear();
+
     if( !item)
     {
         ui->groupTask->setEnabled(false);
@@ -130,6 +132,7 @@ void MainWindow::configTaskSelected(QTableWidgetItem *item)
     ui->comboPackageType->setCurrentIndex(ui->tableTasks->item(row, 6)->data(Qt::UserRole).toInt() - 1);
     ui->editNote->setText(ui->tableTasks->item(row, 5)->text());
     ui->date->setDate(QDate::fromString(ui->tableTasks->item(row, 6)->text(), "dd.MM.yyyy"));
+
 
     SqlResult r = gpSql->queryFast("SELECT id, title, data FROM image WHERE id_task=?", Sql::ARGS1(id_task));
     if( r.isError())
@@ -331,4 +334,36 @@ void MainWindow::on_btnConfigImageDelete_clicked()
 
    ui->listImages->removeItemWidget(item);
    delete item;
+}
+
+void MainWindow::on_listImages_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous)
+{
+    if( !current)
+        return;
+
+    ui->editImageName->setText(current->text());
+}
+
+void MainWindow::on_btnImageRename_clicked()
+{
+    QListWidgetItem* current = ui->listImages->currentItem();
+    if( !current)
+    {
+        CommonGUI::showError("Няма селектирано изображение!");
+        return;
+    }
+
+    QString newName = ui->editImageName->text();
+    if( !CommonGUI::showQuestion( QString("Желаете ли да преименувате избраното изображение от \"%1\" на \"%2\" ?").arg(current->text()).arg(newName)) )
+        return;
+
+    int id_image = current->data(Qt::UserRole).toInt();
+    SqlResult r = gpSql->queryFast("UPDATE image SET title = ? WHERE id=?", Sql::ARGS2(newName, id_image));
+    if( r.isError())
+    {
+        CommonGUI::showError("Възникна грешка при преименуване на изображението от базата данни! Моля, опитайте след малко пак или се свържете с Администратора.");
+        return;
+    }
+
+    current->setText(newName);
 }
