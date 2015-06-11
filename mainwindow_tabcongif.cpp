@@ -158,8 +158,6 @@ void MainWindow::configTaskSelected(QTableWidgetItem *item)
         item->setData(Qt::UserRole, r.byName("id", row).toInt());
         ui->listImages->addItem(item);
     }
-
-
 }
 
 void MainWindow::on_checkFilterDate_toggled(bool )
