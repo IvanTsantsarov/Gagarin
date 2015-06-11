@@ -80,6 +80,8 @@ void MainWindow::fillTasks()
                        7, true );
 
     CommonGUI::tableAdjustColumns(ui->tableTasks);
+
+    ui->groupTask->setEnabled(false);
 }
 
 
@@ -104,7 +106,11 @@ void MainWindow::on_comboMachine_currentIndexChanged(int index)
 
 void MainWindow::on_tableTasks_itemSelectionChanged()
 {
-    configTaskSelected(ui->tableTasks->selectedItems().first());
+    QList<QTableWidgetItem*> ls = ui->tableTasks->selectedItems();
+    if( ls.count() < 1)
+        return;
+
+    configTaskSelected(ls.first());
 }
 
 void MainWindow::configTaskSelected(QTableWidgetItem *item)
