@@ -16,13 +16,13 @@ void MainWindow::fillMachines()
 void MainWindow::fillConfigTables()
 {
     // clients
-    SqlResult r1 = gpSql->queryFast("SELECT id, \"name\" FROM client");
+/*    SqlResult r1 = gpSql->queryFast("SELECT id, \"name\" FROM client");
     CommonGUI::comboFill(ui->comboClient, r1.getQuery(), 1, 0);
 
     // materials
     SqlResult r2 = gpSql->queryFast("SELECT id, \"name\" FROM material");
     CommonGUI::comboFill(ui->comboMaterial, r2.getQuery(), 1, 0);
-
+*/
     // product types
     SqlResult r3 = gpSql->queryFast("SELECT id, \"name\" FROM product_type");
     CommonGUI::comboFill(ui->comboProductType, r3.getQuery(), 1, 0);
