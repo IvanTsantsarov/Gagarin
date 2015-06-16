@@ -41,7 +41,7 @@ public:
     }
 
 
-    QSqlQuery& getQuery() { return mQuery; }
+    inline QSqlQuery& getQuery() { return mQuery; }
     QSqlRecord getRecord(){ return mQuery.record(); }
 };
 
@@ -87,7 +87,9 @@ public:
     bool transactionCommit(QString title = QString());
     bool transactionRollback(QString title = QString());
 
-    bool insertIfNotExists(const QString tableName, int id, QStringList colums, QVariantList values );
+    bool insertIDifNotExists(const QString tableName, int id, QStringList colums, QVariantList values );
+    int insertIfNotExists(const QString tableName, const QString columnName, const QString columnValue, const QStringList names = QStringList() , const QVariantList values = QVariantList() );
+
     QStringList getColumnStrings(const QString tableName, const QString columnName);
 
     static QVariantList ARGS1( QVariant a1 );

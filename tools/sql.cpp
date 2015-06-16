@@ -406,7 +406,7 @@ QVariantList Sql::ARGS11(QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVa
 
 
 
-bool Sql::insertIfNotExists(const QString tableName, int id, QStringList colums, QVariantList values )
+bool Sql::insertIDifNotExists(const QString tableName, int id, QStringList colums, QVariantList values )
 {
     QString columsStr;
 
@@ -423,13 +423,11 @@ bool Sql::insertIfNotExists(const QString tableName, int id, QStringList colums,
     }
     valuesStr.replace( valuesStr.lastIndexOf(','), 1, QString());
 
-    QString cmd = QString( "INSERT INTO %1(id, %2) SELECT %3, %4 WHERE NOT EXISTS ( SELECT id FROM %5 WHERE id = %6)" )
+    QString cmd = QString( "INSERT INTO %1(id, %2) SELECT %3, %4 WHERE NOT EXISTS ( SELECT id FROM %1 WHERE id = %3)" )
             .arg(tableName)
             .arg(columsStr)
             .arg(id)
-            .arg(valuesStr)
-            .arg(tableName)
-            .arg(id);
+            .arg(valuesStr);
 
     QSqlQuery q(mDB);
 
@@ -441,6 +439,54 @@ bool Sql::insertIfNotExists(const QString tableName, int id, QStringList colums,
 
     return queryExec(q, false);
 }
+
+// Inserts values into tables only when value (columnValue) from specified column (columnName) does not exist in table
+// and returs id of the row. Table must have 'id' named column
+int Sql::insertIfNotExists(const QString tableName, const QString columnName, const QString columnValue, const QStringList names, const QVariantList values )
+{
+    QString cmd;
+
+    if( names.count() > 0 )
+    {
+
+        QString namesStr;
+        foreach (QString col, names)
+        {
+           namesStr.append( QString("%1,").arg(col));
+        }
+        namesStr.replace( namesStr.lastIndexOf(','), 1, QString());
+
+        QString valuesStr;
+        foreach (QVariant val, values)
+        {
+            valuesStr.append(QString("'%1',").arg(val.toString()));
+        }
+        valuesStr.replace( valuesStr.lastIndexOf(','), 1, QString());
+
+        cmd = QString( "INSERT INTO %1(%2, %3) SELECT %2, %3 WHERE NOT EXISTS ( SELECT %2 FROM %1 WHERE %2 = %5) RETURNING id" )
+                .arg(tableName)
+                .arg(columnName)
+                .arg(namesStr)
+                .arg(valuesStr)
+                .arg(columnValue);
+    }else
+    {
+        cmd = QString( "INSERT INTO %1(%2) SELECT %2 WHERE NOT EXISTS ( SELECT %2 FROM %1 WHERE %2 = %3) RETURNING id" )
+                .arg(tableName)
+                .arg(columnName)
+                .arg(columnValue);
+    }
+
+
+
+    SqlResult r = queryFast(cmd);
+
+    if( r.isError())
+        return -1;
+
+    return r.byIndex(0).toInt();
+}
+
 
 QStringList Sql::getColumnStrings(const QString tableName, const QString columnName)
 {

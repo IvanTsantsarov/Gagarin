@@ -6,6 +6,7 @@
 
 class QTableWidgetItem;
 class QListWidgetItem;
+class SuggestBox;
 
 namespace Ui {
 class MainWindow;
@@ -17,11 +18,13 @@ class MainWindow : public QMainWindow
 
     DialogLogin mLogin;
     QString mIconPath;
+    SuggestBox *mSuggestClient, *mSuggestProduct, *mSuggestMaterial;
 
 
     void fillMachines();
     bool checkConfigFields();
     void fillConfigTables();
+    int configInsertClientMaterial();
 
 
     void fillTasks();

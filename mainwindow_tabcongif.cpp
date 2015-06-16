@@ -6,6 +6,7 @@
 #include "tools/sql.h"
 #include "tools/commongui.h"
 #include "tools/common.h"
+#include "tools/suggestbox.h"
 
 void MainWindow::fillMachines()
 {
@@ -16,13 +17,26 @@ void MainWindow::fillMachines()
 void MainWindow::fillConfigTables()
 {
     // clients
-/*    SqlResult r1 = gpSql->queryFast("SELECT id, \"name\" FROM client");
-    CommonGUI::comboFill(ui->comboClient, r1.getQuery(), 1, 0);
+    if( mSuggestClient )
+        delete mSuggestClient;
+    mSuggestClient = new SuggestBox(ui->editClient);
+    mSuggestClient->setStrings("client", "name");
+
+    // products
+    if( mSuggestProduct )
+        delete mSuggestProduct;
+    mSuggestProduct = new SuggestBox(ui->editProduct);
+    mSuggestProduct->setStrings("task", "product");
+
 
     // materials
-    SqlResult r2 = gpSql->queryFast("SELECT id, \"name\" FROM material");
-    CommonGUI::comboFill(ui->comboMaterial, r2.getQuery(), 1, 0);
-*/
+    if( mSuggestMaterial )
+        delete mSuggestMaterial;
+    mSuggestMaterial = new SuggestBox(ui->editMaterial);
+    mSuggestMaterial->setStrings("material", "name");
+
+
+
     // product types
     SqlResult r3 = gpSql->queryFast("SELECT id, \"name\" FROM product_type");
     CommonGUI::comboFill(ui->comboProductType, r3.getQuery(), 1, 0);
@@ -30,6 +44,11 @@ void MainWindow::fillConfigTables()
     // package types
     SqlResult r4 = gpSql->queryFast("SELECT id, \"name\" FROM package_type");
     CommonGUI::comboFill(ui->comboPackageType, r4.getQuery(), 1, 0);
+}
+
+int MainWindow::configInsertClientMaterial()
+{
+    int id_client = gpSql->insertIfNotExists("client", "name", ui->editClient->text() );
 }
 
 
@@ -81,7 +100,7 @@ void MainWindow::fillTasks()
 
     CommonGUI::tableAdjustColumns(ui->tableTasks);
 
-    ui->groupTask->setEnabled(false);
+    // ui->groupTask->setEnabled(false);
 }
 
 
@@ -119,19 +138,24 @@ void MainWindow::configTaskSelected(QTableWidgetItem *item)
 
     if( !item)
     {
-        ui->groupTask->setEnabled(false);
+        // ui->groupTask->setEnabled(false);
         return;
     }
 
     int id_task = getSelectedTask();
 
-    ui->groupTask->setEnabled(true);
+    // ui->groupTask->setEnabled(true);
 
     int row = item->row();
 
-    ui->comboClient->setCurrentIndex(ui->tableTasks->item(row, 1)->data(Qt::UserRole).toInt() - 1);
+    ui->editClient->setText(ui->tableTasks->item(row, 0)->text());
+    ui->editClient->setProperty("id", CommonGUI::tableGetItemData(ui->tableTasks, row, 1));
+
     ui->editProduct->setText(ui->tableTasks->item(row, 1)->text());
-    ui->comboMaterial->setCurrentIndex(ui->tableTasks->item(row, 2)->data(Qt::UserRole).toInt() - 1);
+
+    ui->editMaterial->setText(ui->tableTasks->item(row, 2)->text());
+    ui->editMaterial->setProperty("id", CommonGUI::tableGetItemData(ui->tableTasks, row, 2));
+
     ui->spinQuantity->setValue(ui->tableTasks->item(row, 3)->data(Qt::UserRole).toInt());
     ui->spinRemains->setValue(ui->tableTasks->item(row, 4)->data(Qt::UserRole).toInt());
     ui->comboProductType->setCurrentIndex(ui->tableTasks->item(row, 5)->data(Qt::UserRole).toInt() - 1);
@@ -218,14 +242,14 @@ void MainWindow::on_btnTaskEdit_clicked()
 
     SqlResult r = gpSql->queryFast("UPDATE task SET id_client=?, id_material=?, quantity=?, remains=?, product = ?, id_product_type = ?, id_package_type = ?, note = ?, dt = ? "
                                    "WHERE id = ?",
-                                   Sql::ARGS10( ui->comboClient->currentData().toInt(),     // id_client
-                                               ui->comboMaterial->currentData().toInt(),    // id_material
+                                   Sql::ARGS10( ui->editClient->property("id"),     // id_client
+                                               ui->editMaterial->property("id"),    // id_material
                                                ui->spinQuantity->value(),               // quantity
                                                ui->spinRemains->value(),                // remains
                                                ui->editProduct->text(),                 // product
                                                ui->comboProductType->currentData().toInt(), // id_product_type
                                                ui->comboPackageType->currentData().toInt(), // id_package_type
-                                               ui->editNote->text(),                    // note
+                                               ui->editNote->toPlainText(),                    // note
                                                ui->date->date(),                        // dt
                                                id_task));
     if( r.isError() )
@@ -250,15 +274,15 @@ void MainWindow::on_btnTaskAdd_clicked()
                                    "task( id_client, id_material, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt) "
                                    "VALUES( ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?) "
                                    "WHERE id_machine = ?",
-                                   Sql::ARGS11( ui->comboClient->currentData().toInt(), // id_client
-                                               ui->comboMaterial->currentData().toInt(),// id_material
+                                   Sql::ARGS11( ui->editClient->property("id"), // id_client
+                                               ui->editMaterial->property("id"),// id_material
                                                ui->spinQuantity->value(),               // quantity
                                                ui->spinRemains->value(),                // remains
                                                1,                                       // circulacions
                                                ui->editProduct->text(),                 // product
                                                ui->comboProductType->currentData().toInt(), // id_product_type
                                                ui->comboPackageType->currentData().toInt(), // id_package_type
-                                               ui->editNote->text(),                    // note
+                                               ui->editNote->toPlainText(),                 // note
                                                ui->date->date(),                        // dt
                                                ui->comboMachine->currentData().toInt()));// id_machine
     if( r.isError() )

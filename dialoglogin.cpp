@@ -57,8 +57,8 @@ UserType DialogLogin::loginDlg()
     ui->checkShowPass->setChecked(false);
 
 #ifdef QT_DEBUG
-    ui->editName->setText("super");
-    ui->editPass->setText("781216");
+    ui->editName->setText("config");
+    ui->editPass->setText("123");
 #endif
 
     if( exec() != QDialog::Accepted)

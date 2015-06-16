@@ -80,8 +80,14 @@ public:
     static int tableFill(QTableWidget* table, QList<RowStruct> &ls, QList<bool> *verticalHeaderMarks = NULL);
     static void tableClear(QTableWidget *table);
     static void tableUpdateRowFlag(QTableWidget* table, int dataColIndex);
+
     static bool tableSetItemData(QTableWidgetItem* item, QVariant value);
+    static bool tableSetItemData(QTableWidget* table, int row, int col, QVariant value);
+
+
     static QVariant tableGetItemData(QTableWidgetItem* item);
+    static QVariant tableGetItemData(QTableWidget* table, int row, int col);
+
     static void tableSetRowColor(QTableWidget *table, int row = 0, QColor color = QColor("#FFFFFF"));
     static QTableWidgetItem *tableAddItem(QTableWidget* table, QString text, int row, int col, bool isInsertRow = false, bool isFlags = true);
     static bool setButtonSyle(QPushButton* btn, int fontSize = 16, bool isStyleSheet = true, bool isSize = false, QSize size = QSize(0,0));
@@ -115,5 +121,6 @@ public:
     static void showError(const QString errorString);
     static bool showQuestion(const QString questionString);
 };
+
 
 #endif // COMMONGUI_H

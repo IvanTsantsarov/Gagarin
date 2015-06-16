@@ -1,13 +1,17 @@
 #include "suggestbox.h"
+#include "sql.h"
+#include "globals.h"
 
 SuggestBox::SuggestBox(QLineEdit *editBox, QStringList *strings): mEditor(editBox), mStrings(strings)
 {
     mIsCompletion = false;
 
+    mMinCharsCount = 2;
+
     mPopup = new QListWidget;
     mPopup->setWindowFlags(Qt::Popup);
     mPopup->setFocusPolicy(Qt::NoFocus);
-    mPopup->setFocusProxy(editBox);
+
     mPopup->setMouseTracking(true);
 
     // mPopup->setUniformRowHeights(true);
@@ -20,14 +24,17 @@ SuggestBox::SuggestBox(QLineEdit *editBox, QStringList *strings): mEditor(editBo
 
     mPopup->installEventFilter(this);
 
-    connect(mPopup, SIGNAL(itemClicked(QTreeWidgetItem*,int)),
+    connect(mPopup, SIGNAL(itemClicked(QListWidgetItem*,int)),
             SLOT(doneCompletion()));
 
     timer = new QTimer(this);
     timer->setSingleShot(true);
     timer->setInterval(500);
     connect(timer, SIGNAL(timeout()), SLOT(autoSuggest()));
-    connect(mEditor, SIGNAL(textChanged(QString)), timer, SLOT(start()));
+
+    if( editBox)
+        setEditBox(editBox);
+
 }
 
 SuggestBox::~SuggestBox()
@@ -42,13 +49,44 @@ SuggestBox::~SuggestBox()
     delete mPopup;
 }
 
+void SuggestBox::setEditBox(QLineEdit *editBox)
+{
+    if( mEditor )
+        disconnect(mEditor, SIGNAL(textChanged(QString)));
+
+    mPopup->setFocusProxy(mEditor);
+
+    mEditor = editBox;
+    connect(mEditor, SIGNAL(textEdited(QString)), timer, SLOT(start()));
+}
+
 void SuggestBox::setStrings(QStringList *strings)
 {
     mStrings = strings;
 }
 
+bool SuggestBox::setStrings(QString tableName, QString columnName)
+{
+    SqlResult r = gpSql->queryFast( QString("SELECT %1 FROM %2").arg(columnName).arg(tableName) );
+    if( r.isError() )
+        return false;
+
+    mStringsInternal.clear();
+    do
+    {
+        mStringsInternal.append(r.getQuery().value(0).toString());
+    }while(r.getQuery().next());
+
+    mStrings = &mStringsInternal;
+
+    return true;
+}
+
 bool SuggestBox::eventFilter(QObject *obj, QEvent *ev)
 {
+    if( !mEditor)
+        return false;
+
     if (obj != mPopup)
         return false;
 
@@ -103,7 +141,7 @@ void SuggestBox::showCompletion(const QString& filter)
     QColor color = pal.color(QPalette::Disabled, QPalette::WindowText);
     int visibleItemsCount = 0;
 
-    // if( !mPopup->isVisible() )
+    //if( !mPopup->isVisible() )
     {
         mPopup->setUpdatesEnabled(false);
         mPopup->clear();
@@ -122,6 +160,13 @@ void SuggestBox::showCompletion(const QString& filter)
             item->setTextAlignment(Qt::AlignLeft);
             item->setTextColor(color);
         }
+
+        if( visibleItemsCount < 1 )
+        {
+            mPopup->hide();
+            return;
+        }
+
         mPopup->setCurrentItem(mPopup->item(0));
         mPopup->adjustSize();
         mPopup->setUpdatesEnabled(true);
@@ -137,6 +182,9 @@ void SuggestBox::showCompletion(const QString& filter)
 
 void SuggestBox::doneCompletion()
 {
+    if( !mEditor)
+        return;
+
     timer->stop();
     mPopup->hide();
     mEditor->setFocus();
@@ -156,7 +204,7 @@ void SuggestBox::autoSuggest()
         return;
     }
     QString str = mEditor->text();
-    if( str.length() < 2)
+    if( str.length() < mMinCharsCount)
         return;
 
     showCompletion(str);

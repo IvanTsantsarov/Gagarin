@@ -26,6 +26,8 @@ MainWindow::MainWindow(QWidget *parent) :
 {
     gpMainWindow = this;
 
+    mSuggestMaterial = mSuggestProduct = mSuggestClient = NULL;
+
     ui->setupUi(this);
 
     logout();
@@ -50,7 +52,7 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->dateFilterTo->setDate(QDate::currentDate().addDays(1));
     ui->listImages->setIconSize(QSize(256, 256));
 
-    ui->groupTask->setEnabled(false);
+    // ui->groupTask->setEnabled(false);
 }
 
 
@@ -205,6 +207,7 @@ void MainWindow::on_tabMain_currentChanged(int index)
     if( widget == ui->tabConfig )
     {
         CommonGUI::tableAdjustColumns(ui->tableTasks);
+        fillConfigTables();
     }
 }
 

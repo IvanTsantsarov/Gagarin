@@ -13,15 +13,21 @@ class SuggestBox : public QObject
     Q_OBJECT
 
     QStringList* mStrings;
+    QStringList mStringsInternal;
+    int mMinCharsCount;
 
     bool eventFilter(QObject *obj, QEvent *ev) Q_DECL_OVERRIDE;
     void showCompletion(const QString &filter);
     bool mIsCompletion;
 
 public:
-    SuggestBox(QLineEdit *editBox, QStringList* strings);
+    SuggestBox(QLineEdit *editBox = NULL, QStringList* strings = NULL);
     ~SuggestBox();
+    void setEditBox(QLineEdit* editBox);
+
     void setStrings(QStringList* strings);
+    bool setStrings(QString tableName, QString columnName);
+    void setMinCharsCount(int minCharsCount = 2){ mMinCharsCount = minCharsCount; }
 
 public slots:
 

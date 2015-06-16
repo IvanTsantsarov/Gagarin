@@ -280,10 +280,24 @@ bool CommonGUI::tableSetItemData(QTableWidgetItem *item, QVariant value)
     return true;
 }
 
+bool CommonGUI::tableSetItemData(QTableWidget *table, int row, int col, QVariant value)
+{
+    if( !table)
+        return false;
+    return CommonGUI::tableSetItemData(table->item(row, col), value);
+}
+
 QVariant CommonGUI::tableGetItemData(QTableWidgetItem *item)
 {
     if( !item) return QVariant();
     return item->data(Qt::UserRole);
+}
+
+QVariant CommonGUI::tableGetItemData(QTableWidget *table, int row, int col)
+{
+    if( !table)
+        return QVariant();
+    return tableGetItemData(table->item(row, col));
 }
 
 void CommonGUI::tableSetRowColor(QTableWidget *table, int row, QColor color)

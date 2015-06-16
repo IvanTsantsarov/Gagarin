@@ -113,6 +113,9 @@ CREATE TABLE task
     id_package_type int,
     note text,
     dt timestamp,
+    dt_exped timestamp,
+    op_prev varchar(100),
+    op_next varchar(100),
     CONSTRAINT pkey_task PRIMARY KEY (id)
 );
 

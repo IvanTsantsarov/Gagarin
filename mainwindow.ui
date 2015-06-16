@@ -460,17 +460,30 @@
               <layout class="QVBoxLayout" name="verticalLayout_13">
                <item>
                 <layout class="QGridLayout" name="gridLayout">
-                 <item row="0" column="1">
-                  <widget class="QLabel" name="label_3">
+                 <item row="0" column="3">
+                  <widget class="QLabel" name="label_4">
                    <property name="text">
-                    <string>Клиент</string>
+                    <string>Артикул</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
                    </property>
                   </widget>
                  </item>
-                 <item row="0" column="3">
+                 <item row="1" column="0">
+                  <widget class="QDateEdit" name="date">
+                   <property name="calendarPopup">
+                    <bool>true</bool>
+                   </property>
+                  </widget>
+                 </item>
+                 <item row="1" column="3">
+                  <widget class="QLineEdit" name="editProduct"/>
+                 </item>
+                 <item row="1" column="4">
+                  <widget class="QLineEdit" name="editMaterial"/>
+                 </item>
+                 <item row="0" column="4">
                   <widget class="QLabel" name="label_2">
                    <property name="text">
                     <string>Материал</string>
@@ -481,17 +494,14 @@
                   </widget>
                  </item>
                  <item row="0" column="2">
-                  <widget class="QLabel" name="label_4">
+                  <widget class="QLabel" name="label_3">
                    <property name="text">
-                    <string>Артикул</string>
+                    <string>Клиент</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
                    </property>
                   </widget>
-                 </item>
-                 <item row="1" column="2">
-                  <widget class="QLineEdit" name="editProduct"/>
                  </item>
                  <item row="0" column="0">
                   <widget class="QLabel" name="label_8">
@@ -503,44 +513,25 @@
                    </property>
                   </widget>
                  </item>
-                 <item row="1" column="0">
-                  <widget class="QDateEdit" name="date">
+                 <item row="1" column="2">
+                  <widget class="QLineEdit" name="editClient"/>
+                 </item>
+                 <item row="0" column="1">
+                  <widget class="QLabel" name="label_22">
+                   <property name="text">
+                    <string>Еспедиция</string>
+                   </property>
+                   <property name="alignment">
+                    <set>Qt::AlignCenter</set>
+                   </property>
+                  </widget>
+                 </item>
+                 <item row="1" column="1">
+                  <widget class="QDateEdit" name="date_2">
                    <property name="calendarPopup">
                     <bool>true</bool>
                    </property>
                   </widget>
-                 </item>
-                 <item row="0" column="4">
-                  <widget class="QLabel" name="label_17">
-                   <property name="text">
-                    <string>Изделие</string>
-                   </property>
-                   <property name="alignment">
-                    <set>Qt::AlignCenter</set>
-                   </property>
-                  </widget>
-                 </item>
-                 <item row="1" column="4">
-                  <widget class="QComboBox" name="comboProductType"/>
-                 </item>
-                 <item row="0" column="5">
-                  <widget class="QLabel" name="label_18">
-                   <property name="text">
-                    <string>Тип опак.</string>
-                   </property>
-                   <property name="alignment">
-                    <set>Qt::AlignCenter</set>
-                   </property>
-                  </widget>
-                 </item>
-                 <item row="1" column="5">
-                  <widget class="QComboBox" name="comboPackageType"/>
-                 </item>
-                 <item row="1" column="1">
-                  <widget class="QLineEdit" name="editClient"/>
-                 </item>
-                 <item row="1" column="3">
-                  <widget class="QLineEdit" name="editMaterial"/>
                  </item>
                 </layout>
                </item>
@@ -548,10 +539,67 @@
              </item>
              <item>
               <layout class="QGridLayout" name="gridLayout_2">
+               <item row="1" column="1">
+                <widget class="QSpinBox" name="spinRemains">
+                 <property name="maximum">
+                  <number>10000000</number>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="0">
+                <widget class="QSpinBox" name="spinQuantity">
+                 <property name="maximum">
+                  <number>10000000</number>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="2">
+                <widget class="QLineEdit" name="editPrevOp">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="3">
+                <widget class="QLineEdit" name="editNextOp">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="3">
+                <widget class="QLabel" name="label_21">
+                 <property name="text">
+                  <string>Последваща оп.</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignCenter</set>
+                 </property>
+                </widget>
+               </item>
                <item row="0" column="0">
                 <widget class="QLabel" name="label_5">
                  <property name="text">
                   <string>Тираж</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="4">
+                <widget class="QComboBox" name="comboProductType"/>
+               </item>
+               <item row="0" column="4">
+                <widget class="QLabel" name="label_17">
+                 <property name="text">
+                  <string>Изделие</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignCenter</set>
@@ -568,24 +616,34 @@
                  </property>
                 </widget>
                </item>
-               <item row="1" column="2">
-                <widget class="QLineEdit" name="editNote"/>
-               </item>
-               <item row="1" column="1">
-                <widget class="QSpinBox" name="spinRemains">
-                 <property name="maximum">
-                  <number>10000000</number>
-                 </property>
-                </widget>
-               </item>
-               <item row="1" column="0">
-                <widget class="QSpinBox" name="spinQuantity">
-                 <property name="maximum">
-                  <number>10000000</number>
-                 </property>
-                </widget>
-               </item>
                <item row="0" column="2">
+                <widget class="QLabel" name="label_19">
+                 <property name="text">
+                  <string>Предходна оп.</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="5">
+                <widget class="QLabel" name="label_18">
+                 <property name="text">
+                  <string>Тип опак.</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="5">
+                <widget class="QComboBox" name="comboPackageType"/>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QGridLayout" name="gridLayout_3">
+               <item row="0" column="0">
                 <widget class="QLabel" name="label_9">
                  <property name="text">
                   <string>Забележка:</string>
@@ -594,6 +652,9 @@
                   <set>Qt::AlignCenter</set>
                  </property>
                 </widget>
+               </item>
+               <item row="1" column="0">
+                <widget class="QTextEdit" name="editNote"/>
                </item>
               </layout>
              </item>
@@ -701,6 +762,44 @@
   </action>
  </widget>
  <layoutdefault spacing="6" margin="11"/>
+ <tabstops>
+  <tabstop>tabMain</tabstop>
+  <tabstop>comboMachine</tabstop>
+  <tabstop>checkFilterDate</tabstop>
+  <tabstop>dateFilterFrom</tabstop>
+  <tabstop>dateFilterTo</tabstop>
+  <tabstop>btnImportCSV</tabstop>
+  <tabstop>btnPrint</tabstop>
+  <tabstop>tableTasks</tabstop>
+  <tabstop>date</tabstop>
+  <tabstop>editClient</tabstop>
+  <tabstop>editProduct</tabstop>
+  <tabstop>editMaterial</tabstop>
+  <tabstop>spinQuantity</tabstop>
+  <tabstop>spinRemains</tabstop>
+  <tabstop>listImages</tabstop>
+  <tabstop>editImageName</tabstop>
+  <tabstop>btnImageRename</tabstop>
+  <tabstop>btnConfigImageDelete</tabstop>
+  <tabstop>btnConfigImageAdd</tabstop>
+  <tabstop>btnTastDelete</tabstop>
+  <tabstop>btnTaskEdit</tabstop>
+  <tabstop>btnTaskAdd</tabstop>
+  <tabstop>comboBox</tabstop>
+  <tabstop>btnSettingsSave</tabstop>
+  <tabstop>lineEdit_2</tabstop>
+  <tabstop>pushButton</tabstop>
+  <tabstop>tableWidget_2</tabstop>
+  <tabstop>lineEdit</tabstop>
+  <tabstop>textEdit_2</tabstop>
+  <tabstop>tableWidget</tabstop>
+  <tabstop>pushButton_2</tabstop>
+  <tabstop>tabWidget_2</tabstop>
+  <tabstop>btnDBInit</tabstop>
+  <tabstop>textEdit</tabstop>
+  <tabstop>btnDBExec</tabstop>
+  <tabstop>btnSettingsLoad</tabstop>
+ </tabstops>
  <resources>
   <include location="resource.qrc"/>
  </resources>
