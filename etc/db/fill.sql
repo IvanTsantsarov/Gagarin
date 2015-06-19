@@ -135,6 +135,26 @@ INSERT INTO reason( id_machine, "desc" ) VALUES('2','ЛИПСА НА ТАЛК');
 INSERT INTO reason( id_machine, "desc" ) VALUES('2','ДРУГА ПРИЧИНА');
 
 
+/****************************************** OPERATION TYPES ******************************************/
+INSERT INTO operation("name" ) VALUES('');
+INSERT INTO operation("name" ) VALUES('Ръчен труд');
+INSERT INTO operation("name" ) VALUES('Експедиция');
+INSERT INTO operation("name" ) VALUES('КТ');
+INSERT INTO operation("name" ) VALUES('КБА');
+INSERT INTO operation("name" ) VALUES('SBL');
+INSERT INTO operation("name" ) VALUES('Bobst ТП');
+INSERT INTO operation("name" ) VALUES('Bobst 106');
+INSERT INTO operation("name" ) VALUES('Bobst 6');
+INSERT INTO operation("name" ) VALUES('Bobst 5');
+INSERT INTO operation("name" ) VALUES('Bobst 4');
+INSERT INTO operation("name" ) VALUES('R 900');
+INSERT INTO operation("name" ) VALUES('R 705');
+INSERT INTO operation("name" ) VALUES('R 705/УВ');
+INSERT INTO operation("name" ) VALUES('Brausse ТП');
+INSERT INTO operation("name" ) VALUES('Brausse 3');
+INSERT INTO operation("name" ) VALUES('Brausse 2');
+
+
 /****************************************** PRODUCT TYPES ******************************************/
 INSERT INTO product_type("name" ) VALUES('Пачки');
 INSERT INTO product_type("name" ) VALUES('Изрезки');
@@ -162,17 +182,17 @@ INSERT INTO client("name" ) VALUES('ЗЗ Варна');
 INSERT INTO client("name" ) VALUES('Милка България');
 
 /****************************************** TASKS ******************************************/
-INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
-            VALUES('2','2', '1', '400000', '400000','1', '1', 'Кутии за бонбони', '1', '2', 'някаква забележка', now());
-INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
-        VALUES('1','1','1', '220000', '220000', '1', '1', 'Victory Black', '1', '3', 'просто забележка', now());
-INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
-                VALUES('1','2','1', '350000', '350000', '1', '1', 'Victory Ultra', '2', '1', 'без забележка', now());
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt, dt_exped, op_prev, op_next)
+            VALUES('2','2', '1', '400000', '400000','1', '1', 'Кутии за бонбони', '1', '2', 'някаква забележка', now(), now(), '8', '5' );
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt, dt_exped, op_prev, op_next)
+        VALUES('1','1','1', '220000', '220000', '1', '1', 'Victory Black', '1', '3', 'просто забележка', now(), now(), '2', '5');
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt, dt_exped, op_prev, op_next)
+                VALUES('1','2','1', '350000', '350000', '1', '1', 'Victory Ultra', '2', '1', 'без забележка', now(), now(), '9', '5');
 
-INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
-            VALUES('2','2', '2', '350000', '350000','1', '1', 'Кутии за памперси', '1', '2', 'някаква забележка', now());
-INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
-        VALUES('1','1','2', '380000', '380000', '1', '1', 'Victory Black Slim', '1', '3', 'просто забележка', now());
-INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt)
-                VALUES('1','2','2', '230000', '230000', '1', '1', 'Victory Ultra Light', '2', '1', 'без забележка', now());
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt, dt_exped, op_prev, op_next)
+            VALUES('2','2', '2', '350000', '350000','1', '1', 'Кутии за памперси', '1', '2', 'някаква забележка', now(), now(), '6', '5');
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt, dt_exped, op_prev, op_next)
+        VALUES('1','1','2', '380000', '380000', '1', '1', 'Victory Black Slim', '1', '3', 'просто забележка', now() , now(), '3', '5');
+INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt, dt_exped, op_prev, op_next)
+                VALUES('1','2','2', '230000', '230000', '1', '1', 'Victory Ultra Light', '2', '1', 'без забележка', now(), now(), '2', '5');
 

@@ -1,0 +1,13 @@
+#define HOTDOG_PRICE
+
+bool isOk;
+Drink* drink = NULL;
+do {
+    isOk = true;
+    stareAtChicks();
+    if( mMoney > HOTDOG_PRICE) {
+        drink = byMore(&mMoney);
+        doDring(drink);
+        isOk = standUp();
+    }
+}while(isOk);

@@ -6,7 +6,7 @@
 #include "tools/sql.h"
 #include "tools/commongui.h"
 #include "tools/common.h"
-#include "tools/suggestbox.h"
+#include "suggest.h"
 
 void MainWindow::fillMachines()
 {
@@ -16,25 +16,11 @@ void MainWindow::fillMachines()
 
 void MainWindow::fillConfigTables()
 {
-    // clients
-    if( mSuggestClient )
-        delete mSuggestClient;
-    mSuggestClient = new SuggestBox(ui->editClient);
-    mSuggestClient->setStrings("client", "name");
-
-    // products
-    if( mSuggestProduct )
-        delete mSuggestProduct;
-    mSuggestProduct = new SuggestBox(ui->editProduct);
-    mSuggestProduct->setStrings("task", "product");
-
-
-    // materials
-    if( mSuggestMaterial )
-        delete mSuggestMaterial;
-    mSuggestMaterial = new SuggestBox(ui->editMaterial);
-    mSuggestMaterial->setStrings("material", "name");
-
+    mSuggests->append( ui->editClient, "client", "name", stClient );
+    mSuggests->append( ui->editProduct, "task", "product", stProduct );
+    mSuggests->append( ui->editMaterial, "material", "name", stMaterial );
+    mSuggests->append( ui->editPrevOp, "operation", "name", stOperation );
+    mSuggests->append( ui->editNextOp, "operation", "name", stOperation );
 
 
     // product types
@@ -46,9 +32,24 @@ void MainWindow::fillConfigTables()
     CommonGUI::comboFill(ui->comboPackageType, r4.getQuery(), 1, 0);
 }
 
-int MainWindow::configInsertClientMaterial()
+int MainWindow::configInsertNewFieldInDB(QString tableName, QString columnName, QLineEdit* lineEdit)
 {
-    int id_client = gpSql->insertIfNotExists("client", "name", ui->editClient->text() );
+    int id = -1;
+    id = gpSql->insertIfNotExists(tableName, columnName, lineEdit->text() );
+    lineEdit->setProperty("id", id);
+    return id;
+}
+
+bool MainWindow::configInsertAllNewFieldsInDB()
+{
+    bool isOk = true;
+
+    isOk &= -1 != configInsertNewFieldInDB("client", "name", ui->editClient) ;
+    isOk &= -1 != configInsertNewFieldInDB("material", "name", ui->editMaterial);
+    isOk &= -1 != configInsertNewFieldInDB("operation", "name", ui->editPrevOp);
+    isOk &= -1 != configInsertNewFieldInDB("operation", "name", ui->editNextOp);
+
+    return isOk;
 }
 
 
@@ -89,10 +90,12 @@ void MainWindow::fillTasks()
 
     SqlTools::tableFill( ui->tableTasks,
 
-              QString("SELECT t.id, c.id, m.id, t.quantity, t.remains, t.id_product_type, t.id_package_type, c.name, t.product, m.name, t.quantity, t.remains, t.note, t.dt "
+              QString("SELECT t.id, c.id, m.id, t.quantity, t.remains, t.id_product_type, t.id_package_type, c.name, t.product, m.name, t.quantity, t.remains, t.dt, t.dt_exped, opp.name, opn.name, t.note "
                       "FROM task as t "
                       "LEFT JOIN client as c ON t.id_client = c.id "
                       "LEFT JOIN material as m ON t.id_material = m.id "
+                      "LEFT JOIN operation as opp ON t.op_prev = opp.id "
+                      "LEFT JOIN operation as opn ON t.op_next = opn.id "
                       "WHERE t.id_machine = ? AND (t.status=1 OR t.status=2 OR t.status=3) %1 "
                       "ORDER by dt").arg(argFilter),
                        Sql::ARGS1(id_machine),
@@ -149,20 +152,21 @@ void MainWindow::configTaskSelected(QTableWidgetItem *item)
     int row = item->row();
 
     ui->editClient->setText(ui->tableTasks->item(row, 0)->text());
-    ui->editClient->setProperty("id", CommonGUI::tableGetItemData(ui->tableTasks, row, 1));
-
     ui->editProduct->setText(ui->tableTasks->item(row, 1)->text());
-
     ui->editMaterial->setText(ui->tableTasks->item(row, 2)->text());
-    ui->editMaterial->setProperty("id", CommonGUI::tableGetItemData(ui->tableTasks, row, 2));
-
     ui->spinQuantity->setValue(ui->tableTasks->item(row, 3)->data(Qt::UserRole).toInt());
     ui->spinRemains->setValue(ui->tableTasks->item(row, 4)->data(Qt::UserRole).toInt());
+
     ui->comboProductType->setCurrentIndex(ui->tableTasks->item(row, 5)->data(Qt::UserRole).toInt() - 1);
     ui->comboPackageType->setCurrentIndex(ui->tableTasks->item(row, 6)->data(Qt::UserRole).toInt() - 1);
-    ui->editNote->setText(ui->tableTasks->item(row, 5)->text());
-    ui->date->setDate(QDate::fromString(ui->tableTasks->item(row, 6)->text(), "dd.MM.yyyy"));
 
+    ui->date->setDate(QDate::fromString(ui->tableTasks->item(row, 5)->text(), "dd.MM.yyyy"));
+    ui->dateExped->setDate(QDate::fromString(ui->tableTasks->item(row, 6)->text(), "dd.MM.yyyy"));
+
+    ui->editPrevOp->setText(ui->tableTasks->item(row, 7)->text());
+    ui->editNextOp->setText(ui->tableTasks->item(row, 8)->text());
+
+    ui->editNote->setText(ui->tableTasks->item(row, 9)->text());
 
     SqlResult r = gpSql->queryFast("SELECT id, title, data FROM image WHERE id_task=?", Sql::ARGS1(id_task));
     if( r.isError())
@@ -239,18 +243,26 @@ void MainWindow::on_btnTaskEdit_clicked()
         return;
 
 
+    if( !configInsertAllNewFieldsInDB() )
+    {
+        CommonGUI::showError("Грешка при въвеждането в базата данни! МОля опитайте отново след малко или потърсете помощ от Администратора");
+        return;
+    }
 
-    SqlResult r = gpSql->queryFast("UPDATE task SET id_client=?, id_material=?, quantity=?, remains=?, product = ?, id_product_type = ?, id_package_type = ?, note = ?, dt = ? "
+    SqlResult r = gpSql->queryFast("UPDATE task SET id_client=?, id_material=?, quantity=?, remains=?, product = ?, id_product_type = ?, id_package_type = ?, dt = ?, dt_exped = ?, op_prev = ?, op_next = ?, note = ? "
                                    "WHERE id = ?",
-                                   Sql::ARGS10( ui->editClient->property("id"),     // id_client
+                                   Sql::ARGS13( ui->editClient->property("id"),     // id_client
                                                ui->editMaterial->property("id"),    // id_material
                                                ui->spinQuantity->value(),               // quantity
                                                ui->spinRemains->value(),                // remains
                                                ui->editProduct->text(),                 // product
                                                ui->comboProductType->currentData().toInt(), // id_product_type
                                                ui->comboPackageType->currentData().toInt(), // id_package_type
-                                               ui->editNote->toPlainText(),                    // note
                                                ui->date->date(),                        // dt
+                                               ui->dateExped->date(),                   // dt_exped
+                                               ui->editPrevOp->property("id"),          // op_prev
+                                               ui->editNextOp->property("id"),          // op_next
+                                               ui->editNote->toPlainText(),             // note
                                                id_task));
     if( r.isError() )
     {
@@ -270,11 +282,17 @@ void MainWindow::on_btnTaskAdd_clicked()
     if( !CommonGUI::showQuestion("Желаете ли да добавите нова задача от текущите попълнени полета?") )
         return;
 
+    if( !configInsertAllNewFieldsInDB() )
+    {
+        CommonGUI::showError("Грешка при въвеждането в базата данни! МОля опитайте отново след малко или потърсете помощ от Администратора");
+        return;
+    }
+
     SqlResult r = gpSql->queryFast("INSERT INTO "
-                                   "task( id_client, id_material, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt) "
-                                   "VALUES( ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?) "
+                                   "task( id_client, id_material, quantity, remains, circulacions, status, product, id_product_type, id_package_type, dt, dt_exped, op_prev, op_next, note) "
+                                   "VALUES( ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?) "
                                    "WHERE id_machine = ?",
-                                   Sql::ARGS11( ui->editClient->property("id"), // id_client
+                                   Sql::ARGS14( ui->editClient->property("id"), // id_client
                                                ui->editMaterial->property("id"),// id_material
                                                ui->spinQuantity->value(),               // quantity
                                                ui->spinRemains->value(),                // remains
@@ -282,8 +300,11 @@ void MainWindow::on_btnTaskAdd_clicked()
                                                ui->editProduct->text(),                 // product
                                                ui->comboProductType->currentData().toInt(), // id_product_type
                                                ui->comboPackageType->currentData().toInt(), // id_package_type
-                                               ui->editNote->toPlainText(),                 // note
                                                ui->date->date(),                        // dt
+                                               ui->dateExped->date(),                   // dt_exped
+                                               ui->editPrevOp->property("id"),          // op_prev
+                                               ui->editNextOp->property("id"),          // op_next
+                                               ui->editNote->toPlainText(),             // note
                                                ui->comboMachine->currentData().toInt()));// id_machine
     if( r.isError() )
     {

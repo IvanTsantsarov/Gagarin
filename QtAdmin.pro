@@ -26,7 +26,8 @@ SOURCES += main.cpp\
     tools/qurlinfo.cpp \
     sqltools.cpp \
     mainwindow_tabcongif.cpp \
-    mainwindow_tabadmin.cpp
+    mainwindow_tabadmin.cpp \
+    suggest.cpp
 
 HEADERS  += mainwindow.h \
     dialoglogin.h \
@@ -40,7 +41,8 @@ HEADERS  += mainwindow.h \
     tools/barcode.h \
     tools/qftp.h \
     tools/qurlinfo.h \
-    sqltools.h
+    sqltools.h \
+    suggest.h
 
 FORMS    += mainwindow.ui \
     dialoglogin.ui \
@@ -50,7 +52,8 @@ DISTFILES += \
     etc/settings.ini \
     etc/images/icon.png \
     etc/db/fill.sql \
-    etc/db/init.sql
+    etc/db/init.sql \
+    trash.txt
 
 RESOURCES += \
     resource.qrc

@@ -6,11 +6,14 @@
 
 class QTableWidgetItem;
 class QListWidgetItem;
-class SuggestBox;
+class QLineEdit;
+class SuggestList;
 
 namespace Ui {
 class MainWindow;
 }
+
+
 
 class MainWindow : public QMainWindow
 {
@@ -18,13 +21,15 @@ class MainWindow : public QMainWindow
 
     DialogLogin mLogin;
     QString mIconPath;
-    SuggestBox *mSuggestClient, *mSuggestProduct, *mSuggestMaterial;
+    SuggestList* mSuggests;
 
 
     void fillMachines();
     bool checkConfigFields();
     void fillConfigTables();
-    int configInsertClientMaterial();
+
+    int configInsertNewFieldInDB(QString tableName, QString columnName, QLineEdit *lineEdit);
+    bool configInsertAllNewFieldsInDB();
 
 
     void fillTasks();

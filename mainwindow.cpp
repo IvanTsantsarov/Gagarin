@@ -15,6 +15,8 @@
 #include "tools/sql.h"
 #include "tools/commongui.h"
 #include "tools/common.h"
+#include "suggest.h"
+
 
 
 MainWindow* gpMainWindow;
@@ -25,15 +27,14 @@ MainWindow::MainWindow(QWidget *parent) :
     ui(new Ui::MainWindow)
 {
     gpMainWindow = this;
-
-    mSuggestMaterial = mSuggestProduct = mSuggestClient = NULL;
+    mSuggests = new SuggestList;
 
     ui->setupUi(this);
 
     logout();
 
 
-    CommonGUI::tableCreateColumns(ui->tableTasks, "Клиент|Артикул|Материал|Количество|Оставащо к-во|Забележка|Дата");
+    CommonGUI::tableCreateColumns(ui->tableTasks, "Клиент|Артикул|Материал|Количество|Оставащо к-во|Дата|Експедиция|Предх. оп.|Следв. оп.|Забележка");
 
     if( !gpSql->openFromIniFile(INI_FILE_PATH))
     {
@@ -58,6 +59,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 MainWindow::~MainWindow()
 {
+    delete mSuggests;
     delete ui;
 }
 
@@ -198,8 +200,6 @@ void MainWindow::on_btnPrint_clicked()
 
     delete tb;
 }
-
-
 
 void MainWindow::on_tabMain_currentChanged(int index)
 {

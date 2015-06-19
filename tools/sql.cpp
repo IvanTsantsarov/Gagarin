@@ -404,6 +404,27 @@ QVariantList Sql::ARGS11(QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVa
     return vl;
 }
 
+QVariantList Sql::ARGS12(QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7, QVariant a8, QVariant a9, QVariant a10, QVariant a11, QVariant a12)
+{
+    QVariantList vl;
+    vl.append(a1); vl.append(a2);vl.append(a3);vl.append(a4);vl.append(a5);vl.append(a6);vl.append(a7);vl.append(a8);vl.append(a9);vl.append(a10);vl.append(a11);vl.append(a12);
+    return vl;
+}
+
+QVariantList Sql::ARGS13(QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7, QVariant a8, QVariant a9, QVariant a10, QVariant a11, QVariant a12, QVariant a13)
+{
+    QVariantList vl;
+    vl.append(a1); vl.append(a2);vl.append(a3);vl.append(a4);vl.append(a5);vl.append(a6);vl.append(a7);vl.append(a8);vl.append(a9);vl.append(a10);vl.append(a11);vl.append(a12);vl.append(a13);
+    return vl;
+}
+
+QVariantList Sql::ARGS14(QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7, QVariant a8, QVariant a9, QVariant a10, QVariant a11, QVariant a12, QVariant a13, QVariant a14)
+{
+    QVariantList vl;
+    vl.append(a1); vl.append(a2);vl.append(a3);vl.append(a4);vl.append(a5);vl.append(a6);vl.append(a7);vl.append(a8);vl.append(a9);vl.append(a10);vl.append(a11);vl.append(a12);vl.append(a13);vl.append(a14);
+    return vl;
+}
+
 
 
 bool Sql::insertIDifNotExists(const QString tableName, int id, QStringList colums, QVariantList values )
@@ -463,7 +484,7 @@ int Sql::insertIfNotExists(const QString tableName, const QString columnName, co
         }
         valuesStr.replace( valuesStr.lastIndexOf(','), 1, QString());
 
-        cmd = QString( "INSERT INTO %1(%2, %3) SELECT %2, %3 WHERE NOT EXISTS ( SELECT %2 FROM %1 WHERE %2 = %5) RETURNING id" )
+        cmd = QString( "INSERT INTO %1(\"%2\", %3) SELECT \"%2\", %3 WHERE NOT EXISTS ( SELECT \"%2\" FROM %1 WHERE \"%2\" = '%5'') RETURNING id" )
                 .arg(tableName)
                 .arg(columnName)
                 .arg(namesStr)
@@ -471,7 +492,7 @@ int Sql::insertIfNotExists(const QString tableName, const QString columnName, co
                 .arg(columnValue);
     }else
     {
-        cmd = QString( "INSERT INTO %1(%2) SELECT %2 WHERE NOT EXISTS ( SELECT %2 FROM %1 WHERE %2 = %3) RETURNING id" )
+        cmd = QString( "INSERT INTO %1(\"%2\") SELECT \"%2\" WHERE NOT EXISTS ( SELECT \"%2\" FROM %1 WHERE \"%2\" = '%3') RETURNING id" )
                 .arg(tableName)
                 .arg(columnName)
                 .arg(columnValue);

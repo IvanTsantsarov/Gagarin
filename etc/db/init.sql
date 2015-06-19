@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS worker CASCADE;
 DROP TABLE IF EXISTS reason CASCADE;
 DROP TABLE IF EXISTS product_type CASCADE;
 DROP TABLE IF EXISTS package_type CASCADE;
+DROP TABLE IF EXISTS operation CASCADE;
 DROP TABLE IF EXISTS task CASCADE;
 DROP TABLE IF EXISTS image CASCADE;
 DROP TABLE IF EXISTS event CASCADE;
@@ -97,6 +98,13 @@ CREATE TABLE package_type
   CONSTRAINT pkey_package_type PRIMARY KEY (id)
 );
 
+CREATE TABLE operation
+(
+  id SERIAL,
+  "name" character varying(20),
+  CONSTRAINT pkey_operation PRIMARY KEY (id)
+);
+
 
 CREATE TABLE task
 (
@@ -114,8 +122,8 @@ CREATE TABLE task
     note text,
     dt timestamp,
     dt_exped timestamp,
-    op_prev varchar(100),
-    op_next varchar(100),
+    op_prev int,
+    op_next int,
     CONSTRAINT pkey_task PRIMARY KEY (id)
 );
 

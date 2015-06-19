@@ -100,9 +100,12 @@ public:
     static QVariantList ARGS6( QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6 );
     static QVariantList ARGS7( QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7 );
     static QVariantList ARGS8( QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7, QVariant a8 );
-    static QVariantList ARGS9(QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7, QVariant a8, QVariant a9);
+    static QVariantList ARGS9( QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7, QVariant a8, QVariant a9);
     static QVariantList ARGS10(QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7, QVariant a8, QVariant a9, QVariant a10);
     static QVariantList ARGS11(QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7, QVariant a8, QVariant a9, QVariant a10, QVariant a11);
+    static QVariantList ARGS12(QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7, QVariant a8, QVariant a9, QVariant a10, QVariant a11, QVariant a12);
+    static QVariantList ARGS13(QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7, QVariant a8, QVariant a9, QVariant a10, QVariant a11, QVariant a12, QVariant a13);
+    static QVariantList ARGS14(QVariant a1, QVariant a2, QVariant a3, QVariant a4, QVariant a5, QVariant a6, QVariant a7, QVariant a8, QVariant a9, QVariant a10, QVariant a11, QVariant a12, QVariant a13, QVariant a14);
 
 };
 

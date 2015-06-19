@@ -24,7 +24,7 @@ SuggestBox::SuggestBox(QLineEdit *editBox, QStringList *strings): mEditor(editBo
 
     mPopup->installEventFilter(this);
 
-    connect(mPopup, SIGNAL(itemClicked(QListWidgetItem*,int)),
+    connect(mPopup, SIGNAL(itemClicked(QListWidgetItem*)),
             SLOT(doneCompletion()));
 
     timer = new QTimer(this);
