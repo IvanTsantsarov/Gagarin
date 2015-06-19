@@ -88,7 +88,7 @@ public:
     bool transactionRollback(QString title = QString());
 
     bool insertIDifNotExists(const QString tableName, int id, QStringList colums, QVariantList values );
-    int insertIfNotExists(const QString tableName, const QString columnName, const QString columnValue, const QStringList names = QStringList() , const QVariantList values = QVariantList() );
+    int insertIfNotExists(const QString tableName, const QString columnName, const QString columnValue, const QStringList names = QStringList() , const QVariantList values = QVariantList() , bool *isInserted = NULL);
 
     QStringList getColumnStrings(const QString tableName, const QString columnName);
 

@@ -2,7 +2,7 @@
 #include "sql.h"
 #include "globals.h"
 
-SuggestBox::SuggestBox(QLineEdit *editBox, QStringList *strings): mEditor(editBox), mStrings(strings)
+SuggestBox::SuggestBox(QLineEdit *editBox, QStringList *strings): mStrings(strings), mEditor(editBox)
 {
     mIsCompletion = false;
 

@@ -135,14 +135,6 @@ void MainWindow::on_action_3_triggered()
     close();
 }
 
-void MainWindow::on_btnDBInit_clicked()
-{
-    if( !CommonGUI::showQuestion("Сигурни ли сте, че искате преинициализирате базата данни? ВНИМАНИЕ! Това ще унищожи всичката запазена информация!"))
-        return;
-
-    gpSql->execFile(":etc/db/init.sql");
-    gpSql->execFile(":etc/db/fill.sql");
-}
 
 void MainWindow::on_btnPrint_clicked()
 {

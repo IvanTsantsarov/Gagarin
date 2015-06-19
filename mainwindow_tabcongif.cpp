@@ -35,8 +35,10 @@ void MainWindow::fillConfigTables()
 int MainWindow::configInsertNewFieldInDB(QString tableName, QString columnName, QLineEdit* lineEdit)
 {
     int id = -1;
-    id = gpSql->insertIfNotExists(tableName, columnName, lineEdit->text() );
-    lineEdit->setProperty("id", id);
+    QString txt = lineEdit->text().trimmed();
+    id = gpSql->insertIfNotExists(tableName, columnName, txt );
+    if( id > 0 )
+        lineEdit->setProperty("id", id);
     return id;
 }
 
@@ -90,7 +92,7 @@ void MainWindow::fillTasks()
 
     SqlTools::tableFill( ui->tableTasks,
 
-              QString("SELECT t.id, c.id, m.id, t.quantity, t.remains, t.id_product_type, t.id_package_type, c.name, t.product, m.name, t.quantity, t.remains, t.dt, t.dt_exped, opp.name, opn.name, t.note "
+              QString("SELECT t.id, c.id, m.id, t.quantity, t.remains, t.id_product_type, t.id_package_type, t.op_prev, t.op_next, c.name, t.product, m.name, t.quantity, t.remains, t.dt, t.dt_exped, opp.name, opn.name, t.note "
                       "FROM task as t "
                       "LEFT JOIN client as c ON t.id_client = c.id "
                       "LEFT JOIN material as m ON t.id_material = m.id "
@@ -99,7 +101,7 @@ void MainWindow::fillTasks()
                       "WHERE t.id_machine = ? AND (t.status=1 OR t.status=2 OR t.status=3) %1 "
                       "ORDER by dt").arg(argFilter),
                        Sql::ARGS1(id_machine),
-                       7, true );
+                       9, true );
 
     CommonGUI::tableAdjustColumns(ui->tableTasks);
 
@@ -152,19 +154,27 @@ void MainWindow::configTaskSelected(QTableWidgetItem *item)
     int row = item->row();
 
     ui->editClient->setText(ui->tableTasks->item(row, 0)->text());
-    ui->editProduct->setText(ui->tableTasks->item(row, 1)->text());
-    ui->editMaterial->setText(ui->tableTasks->item(row, 2)->text());
-    ui->spinQuantity->setValue(ui->tableTasks->item(row, 3)->data(Qt::UserRole).toInt());
-    ui->spinRemains->setValue(ui->tableTasks->item(row, 4)->data(Qt::UserRole).toInt());
+    ui->editClient->setProperty("id", CommonGUI::tableGetItemData(ui->tableTasks, row, 1));
 
-    ui->comboProductType->setCurrentIndex(ui->tableTasks->item(row, 5)->data(Qt::UserRole).toInt() - 1);
-    ui->comboPackageType->setCurrentIndex(ui->tableTasks->item(row, 6)->data(Qt::UserRole).toInt() - 1);
+    ui->editProduct->setText(ui->tableTasks->item(row, 1)->text());
+
+    ui->editMaterial->setText(ui->tableTasks->item(row, 2)->text());
+    ui->editMaterial->setProperty("id", CommonGUI::tableGetItemData(ui->tableTasks, row, 2));
+
+    ui->spinQuantity->setValue(CommonGUI::tableGetItemData(ui->tableTasks, row, 3).toInt());
+    ui->spinRemains->setValue(CommonGUI::tableGetItemData(ui->tableTasks, row, 4).toInt());
+
+    ui->comboProductType->setCurrentIndex(CommonGUI::tableGetItemData(ui->tableTasks, row, 5).toInt() - 1);
+    ui->comboPackageType->setCurrentIndex(CommonGUI::tableGetItemData(ui->tableTasks, row, 6).toInt() - 1);
 
     ui->date->setDate(QDate::fromString(ui->tableTasks->item(row, 5)->text(), "dd.MM.yyyy"));
     ui->dateExped->setDate(QDate::fromString(ui->tableTasks->item(row, 6)->text(), "dd.MM.yyyy"));
 
     ui->editPrevOp->setText(ui->tableTasks->item(row, 7)->text());
+    ui->editPrevOp->setProperty("id", CommonGUI::tableGetItemData(ui->tableTasks, row, 7));
+
     ui->editNextOp->setText(ui->tableTasks->item(row, 8)->text());
+    ui->editNextOp->setProperty("id", CommonGUI::tableGetItemData(ui->tableTasks, row, 8));
 
     ui->editNote->setText(ui->tableTasks->item(row, 9)->text());
 

@@ -463,7 +463,7 @@ bool Sql::insertIDifNotExists(const QString tableName, int id, QStringList colum
 
 // Inserts values into tables only when value (columnValue) from specified column (columnName) does not exist in table
 // and returs id of the row. Table must have 'id' named column
-int Sql::insertIfNotExists(const QString tableName, const QString columnName, const QString columnValue, const QStringList names, const QVariantList values )
+int Sql::insertIfNotExists(const QString tableName, const QString columnName, const QString columnValue, const QStringList names, const QVariantList values, bool* isInserted )
 {
     QString cmd;
 
@@ -484,7 +484,7 @@ int Sql::insertIfNotExists(const QString tableName, const QString columnName, co
         }
         valuesStr.replace( valuesStr.lastIndexOf(','), 1, QString());
 
-        cmd = QString( "INSERT INTO %1(\"%2\", %3) SELECT \"%2\", %3 WHERE NOT EXISTS ( SELECT \"%2\" FROM %1 WHERE \"%2\" = '%5'') RETURNING id" )
+        cmd = QString( "INSERT INTO %1(\"%2\", %3) SELECT '%5', %3 WHERE NOT EXISTS ( SELECT \"%2\" FROM %1 WHERE \"%2\" = '%5'') RETURNING id" )
                 .arg(tableName)
                 .arg(columnName)
                 .arg(namesStr)
@@ -492,7 +492,7 @@ int Sql::insertIfNotExists(const QString tableName, const QString columnName, co
                 .arg(columnValue);
     }else
     {
-        cmd = QString( "INSERT INTO %1(\"%2\") SELECT \"%2\" WHERE NOT EXISTS ( SELECT \"%2\" FROM %1 WHERE \"%2\" = '%3') RETURNING id" )
+        cmd = QString( "INSERT INTO %1(\"%2\") SELECT '%3' WHERE NOT EXISTS ( SELECT \"%2\" FROM %1 WHERE \"%2\" = '%3') RETURNING id" )
                 .arg(tableName)
                 .arg(columnName)
                 .arg(columnValue);
@@ -505,7 +505,26 @@ int Sql::insertIfNotExists(const QString tableName, const QString columnName, co
     if( r.isError())
         return -1;
 
-    return r.byIndex(0).toInt();
+    int id = r.byIndex(0).toInt();
+
+    if( !id )
+    {
+        if( isInserted)
+            *isInserted = false;
+
+        SqlResult r2 = queryFast( QString("SELECT id FROM %1 WHERE \"%2\" = '%3' ").arg(tableName).arg(columnName).arg(columnValue) );
+
+        if( r2.isError())
+            return -1;
+
+        id = r2.byIndex(0).toInt();
+    }else
+    {
+        if( isInserted)
+            *isInserted = true;
+    }
+
+    return id;
 }
 
 
