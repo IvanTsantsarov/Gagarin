@@ -11,6 +11,7 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 TARGET = QtAdmin
 TEMPLATE = app
 
+# QMAKE_CXXFLAGS += -j 4
 
 SOURCES += main.cpp\
         mainwindow.cpp \
