@@ -63,6 +63,16 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
+void MainWindow::setStatusInfo(QString msg)
+{
+
+}
+
+void MainWindow::setStatusError(QString msg)
+{
+
+}
+
 bool MainWindow::login()
 {
     if( mLogin.isLogged() )
