@@ -1,6 +1,7 @@
 #include  <QTextTableFormat>
 #include  <QPrinter>
 #include  <QPrintDialog>
+#include  <QPrintPreviewDialog>
 #include  <QTextTable>
 #include  <QTextBrowser>
 #include  <QAbstractTextDocumentLayout>
@@ -170,26 +171,41 @@ void MainWindow::on_btnPrint_clicked()
     printer.setOrientation(QPrinter::Landscape);
     printer.newPage();
 
-    QPrintDialog dlg(&printer);
-    dlg.setWindowTitle("Принтиране на наряд");
-    if( dlg.exec() != QDialog::Accepted)
-        return;
+    QPrintPreviewDialog ppd(&printer, this);
+    connect( &ppd, SIGNAL(paintRequested(QPrinter*)), this, SLOT(printTaskListSlot(QPrinter*)) );
+    // ppd.setWindowState(ppd.windowState() | Qt::WindowMaximized);
+    ppd.exec();
+    disconnect(this, SLOT(printTaskListSlot(QPrinter*)));
+}
+
+void MainWindow::printTaskListSlot(QPrinter* printer)
+{
+    printTaskList(printer);
+}
+
+bool MainWindow::printTaskList(QPrinter* printer)
+{
+    bool isOneDay = ui->dateFilterFrom->date() == ui->dateFilterTo->date();
 
     QTextTableFormat tableFormat;
     tableFormat.setCellPadding(2);
     tableFormat.setHeaderRowCount(1);
     tableFormat.setBorderStyle(QTextFrameFormat::BorderStyle_Solid);
-    tableFormat.setBorder(1);
+    tableFormat.setBorder(5);
+    tableFormat.setCellSpacing(0);
+    tableFormat.setAlignment(Qt::AlignHCenter | Qt::AlignVCenter);
+
 
     QTextBrowser* tb = new QTextBrowser(this);
     QTextCursor cursor = tb->textCursor();
     cursor.movePosition(QTextCursor::Start);
 
     // title format
-    QTextCharFormat charFormat;
-    QFont titleFont(charFormat.font());
-    titleFont.setPointSize(26);
-    charFormat.setFont(titleFont);
+    QTextCharFormat titleFormat;
+    QFont titleFont(titleFormat.font());
+    titleFont.setPointSize(14);
+    titleFont.setBold(true);
+    titleFormat.setFont(titleFont);
 
     // cell char format
     QTextCharFormat cellFormat;
@@ -197,27 +213,63 @@ void MainWindow::on_btnPrint_clicked()
     cellFont.setPointSize(14);
     cellFormat.setFont(cellFont);
 
-
-    cursor.setCharFormat(charFormat);
+    cursor.setCharFormat(titleFormat);
     QString dateStr = ui->dateFilterFrom->date().toString("dd.MM.yyyy");
+
+    if( !isOneDay )
+        dateStr.append(ui->dateFilterTo->date().toString(" - dd.MM.yyyy"));
+
     cursor.insertText(QString("Наряд за %1, %2\n\n").arg(dateStr).arg(ui->comboMachine->currentText()) );
 
-    QTextTable* table = cursor.insertTable(ui->tableTasks->rowCount(), ui->tableTasks->columnCount());
+
+    QList<int> colsIdx;
+    colsIdx.append(0);
+    colsIdx.append(1);
+    colsIdx.append(2);
+    colsIdx.append(3);
+    if( !isOneDay)
+        colsIdx.append(5);
+    colsIdx.append(6);
+    colsIdx.append(7);
+    colsIdx.append(8);
+    colsIdx.append(9);
+
+
+    QTextTable* table = cursor.insertTable(ui->tableTasks->rowCount() + 1, colsIdx.count() );
     table->setFormat(tableFormat);
+
+    QTextBlockFormat centerAlignment;
+    centerAlignment.setAlignment(Qt::AlignHCenter);
+
+    int idx = 0;
+    foreach( int col, colsIdx)
+    {
+        QTextTableCell cell = table->cellAt(0, idx);
+        cell.setFormat(titleFormat);
+        cell.firstCursorPosition().setBlockFormat(centerAlignment);
+        cell.firstCursorPosition().insertText(ui->tableTasks->horizontalHeaderItem(col)->text());
+        idx ++;
+    }
+
 
     for( int row = 0; row < ui->tableTasks->rowCount(); row ++)
     {
-        for( int col = 0; col < ui->tableTasks->columnCount(); col ++)
+        int idx = 0;
+        foreach( int col, colsIdx)
         {
-            QTextTableCell cell = table->cellAt(row, col);
+            QTextTableCell cell = table->cellAt(row+1, idx);
             cell.setFormat(cellFormat);
+            cell.firstCursorPosition().setBlockFormat(centerAlignment);
             cell.firstCursorPosition().insertText(ui->tableTasks->item(row, col)->text());
+            idx ++;
         }
     }
 
-    table->document()->print(&printer);
+    table->document()->print(printer);
 
     delete tb;
+
+    return true;
 }
 
 void MainWindow::on_tabMain_currentChanged(int index)

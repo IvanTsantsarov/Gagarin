@@ -8,6 +8,7 @@ class QTableWidgetItem;
 class QListWidgetItem;
 class QLineEdit;
 class SuggestList;
+class QPrinter;
 
 namespace Ui {
 class MainWindow;
@@ -45,12 +46,15 @@ public:
     void setStatusInfo(QString msg);
     void setStatusError(QString msg);
     void setStatusSuccess(QString msg);
+    bool printTaskList(QPrinter* printer);
 protected:
     void resizeEvent(QResizeEvent * event);
     void showEvent(QShowEvent * event);
 
 
 private slots:
+    void printTaskListSlot(QPrinter* printer);
+
     void on_comboMachine_currentIndexChanged(int index);
 
     void on_checkFilterDate_toggled(bool);
@@ -86,6 +90,8 @@ private slots:
     void on_btnImageRename_clicked();
 
     void on_listImages_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous);
+
+    void on_btnSetSameDate_clicked();
 
 private:
     Ui::MainWindow *ui;

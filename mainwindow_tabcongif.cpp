@@ -431,3 +431,10 @@ void MainWindow::on_btnImageRename_clicked()
 
     current->setText(newName);
 }
+
+void MainWindow::on_btnSetSameDate_clicked()
+{
+    ui->dateFilterTo->setDate(ui->dateFilterFrom->date());
+    fillTasks();
+}
+

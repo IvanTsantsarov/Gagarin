@@ -379,6 +379,19 @@
                </widget>
               </item>
               <item>
+               <widget class="QPushButton" name="btnSetSameDate">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="text">
+                 <string>=&gt;</string>
+                </property>
+               </widget>
+              </item>
+              <item>
                <widget class="QLabel" name="label_7">
                 <property name="text">
                  <string>До:</string>
@@ -423,34 +436,9 @@
            </widget>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_6">
-            <item>
-             <widget class="QPushButton" name="btnTastDelete">
-              <property name="text">
-               <string>Изтрий избраната</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QPushButton" name="btnTaskEdit">
-              <property name="text">
-               <string>Редактирай избраната</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QPushButton" name="btnTaskAdd">
-              <property name="text">
-               <string>Добави поръчка</string>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
            <widget class="QGroupBox" name="groupTask">
             <property name="title">
-             <string>Задача</string>
+             <string>Поръчка</string>
             </property>
             <property name="flat">
              <bool>true</bool>
@@ -642,7 +630,13 @@
               </layout>
              </item>
              <item>
-              <layout class="QGridLayout" name="gridLayout_3">
+              <layout class="QGridLayout" name="gridLayout_3"/>
+             </item>
+             <item>
+              <layout class="QGridLayout" name="gridLayout_4">
+               <item row="1" column="0">
+                <widget class="QTextEdit" name="editNote"/>
+               </item>
                <item row="0" column="0">
                 <widget class="QLabel" name="label_9">
                  <property name="text">
@@ -653,74 +647,83 @@
                  </property>
                 </widget>
                </item>
-               <item row="1" column="0">
-                <widget class="QTextEdit" name="editNote"/>
-               </item>
-              </layout>
-             </item>
-             <item>
-              <widget class="QLabel" name="label_20">
-               <property name="text">
-                <string>Приложения:</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignCenter</set>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QListWidget" name="listImages">
-               <property name="editTriggers">
-                <set>QAbstractItemView::CurrentChanged|QAbstractItemView::DoubleClicked|QAbstractItemView::EditKeyPressed</set>
-               </property>
-               <property name="viewMode">
-                <enum>QListView::IconMode</enum>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_5">
-               <item>
-                <widget class="QLineEdit" name="editImageName"/>
-               </item>
-               <item>
-                <widget class="QPushButton" name="btnImageRename">
+               <item row="0" column="1">
+                <widget class="QLabel" name="label_20">
                  <property name="text">
-                  <string>Преименувай</string>
+                  <string>Приложения:</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignCenter</set>
                  </property>
                 </widget>
                </item>
-               <item>
-                <spacer name="horizontalSpacer_6">
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
+               <item row="1" column="1">
+                <widget class="QListWidget" name="listImages">
+                 <property name="editTriggers">
+                  <set>QAbstractItemView::CurrentChanged|QAbstractItemView::DoubleClicked|QAbstractItemView::EditKeyPressed</set>
                  </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>40</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
-               <item>
-                <widget class="QPushButton" name="btnConfigImageDelete">
-                 <property name="text">
-                  <string>Изтрий </string>
+                 <property name="viewMode">
+                  <enum>QListView::IconMode</enum>
                  </property>
                 </widget>
                </item>
-               <item>
-                <widget class="QPushButton" name="btnConfigImageAdd">
-                 <property name="text">
-                  <string>Добави</string>
-                 </property>
-                </widget>
+               <item row="2" column="1">
+                <layout class="QHBoxLayout" name="horizontalLayout_5">
+                 <item>
+                  <widget class="QLineEdit" name="editImageName"/>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btnImageRename">
+                   <property name="text">
+                    <string>Преименувай</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btnConfigImageDelete">
+                   <property name="text">
+                    <string>Изтрий </string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btnConfigImageAdd">
+                   <property name="text">
+                    <string>Добави</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
                </item>
               </layout>
              </item>
             </layout>
            </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_6">
+            <item>
+             <widget class="QPushButton" name="btnTastDelete">
+              <property name="text">
+               <string>Изтрий избраната</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="btnTaskEdit">
+              <property name="text">
+               <string>Редактирай избраната</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="btnTaskAdd">
+              <property name="text">
+               <string>Добави поръчка</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
           </item>
          </layout>
         </widget>
@@ -777,7 +780,6 @@
   <tabstop>editMaterial</tabstop>
   <tabstop>spinQuantity</tabstop>
   <tabstop>spinRemains</tabstop>
-  <tabstop>listImages</tabstop>
   <tabstop>editImageName</tabstop>
   <tabstop>btnImageRename</tabstop>
   <tabstop>btnConfigImageDelete</tabstop>
