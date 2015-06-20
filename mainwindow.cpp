@@ -53,24 +53,41 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->dateFilterTo->setDate(QDate::currentDate().addDays(1));
     ui->listImages->setIconSize(QSize(256, 256));
 
+    mStatusEdit = new QLineEdit;
+    mStatusEdit->setReadOnly(true);
+    mStatusEdit->setFocusPolicy(Qt::NoFocus);
+
+    statusBar()->addWidget(mStatusEdit);
+
     // ui->groupTask->setEnabled(false);
 }
 
 
 MainWindow::~MainWindow()
 {
+    statusBar()->removeWidget(mStatusEdit);
+    delete mStatusEdit;
+
     delete mSuggests;
     delete ui;
 }
 
 void MainWindow::setStatusInfo(QString msg)
 {
-
+    mStatusEdit->setText(msg);
+    mStatusEdit->setStyleSheet("color:black");
 }
 
 void MainWindow::setStatusError(QString msg)
 {
+    mStatusEdit->setText(msg);
+    mStatusEdit->setStyleSheet("color:red");
+}
 
+void MainWindow::setStatusSuccess(QString msg)
+{
+    mStatusEdit->setText(msg);
+    mStatusEdit->setStyleSheet("color:green");
 }
 
 bool MainWindow::login()

@@ -238,6 +238,7 @@ void MainWindow::on_btnTastDelete_clicked()
 
     fillTasks();
 
+    setStatusSuccess("Задачата е изтрита успешно!");
 }
 
 void MainWindow::on_btnTaskEdit_clicked()
@@ -280,6 +281,8 @@ void MainWindow::on_btnTaskEdit_clicked()
         Common::printEmpty("MainWindow::on_btnTastDelete_clicked()");
         return;
     }
+
+    setStatusSuccess("Задачата е редактирана успешно!");
 
     fillTasks();
 }
@@ -324,6 +327,8 @@ void MainWindow::on_btnTaskAdd_clicked()
     }
 
     fillTasks();
+
+    setStatusSuccess("Задачата е добавена успешно!");
 }
 
 void MainWindow::on_spinQuantity_valueChanged(int arg1)

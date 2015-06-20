@@ -22,7 +22,7 @@ class MainWindow : public QMainWindow
     DialogLogin mLogin;
     QString mIconPath;
     SuggestList* mSuggests;
-
+    QLineEdit* mStatusEdit;
 
     void fillMachines();
     bool checkConfigFields();
@@ -42,6 +42,9 @@ public:
     bool login();
     void logout();
 
+    void setStatusInfo(QString msg);
+    void setStatusError(QString msg);
+    void setStatusSuccess(QString msg);
 protected:
     void resizeEvent(QResizeEvent * event);
     void showEvent(QShowEvent * event);
