@@ -46,6 +46,8 @@ public:
     void setStatusInfo(QString msg);
     void setStatusError(QString msg);
     void setStatusSuccess(QString msg);
+    void setStatusWarning(QString msg);
+
     bool printTaskList(QPrinter* printer);
 protected:
     void resizeEvent(QResizeEvent * event);

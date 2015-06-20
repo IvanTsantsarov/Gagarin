@@ -3,7 +3,10 @@
 #include <QDate>
 #include <QDir>
 #include <QProcess>
+#include <QApplication>
 #include <QNetworkInterface>
+
+
 
 #include <math.h>
 
@@ -24,8 +27,6 @@ QString gDateTimeFormat;
 QString gTimeFormat;
 QString gDateFormat;
 
-
-
 Common::Common()
 {
     m_log.setFileName(LOG_FILE);
@@ -36,6 +37,7 @@ Common::~Common()
 {
     m_log.close();
 }
+
 
 bool Common::m_isPrinting = false;
 

@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include <QApplication>
 
+
 #include "tools/sql.h"
 
 Sql gSql;

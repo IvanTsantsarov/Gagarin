@@ -151,16 +151,19 @@ int CommonGUI::comboFill(QComboBox *combo, QSqlQuery &q, int columnNames, int co
 void CommonGUI::showInfo(const QString infoString)
 {
     QMessageBox::information(gpMainWindow, "Информация", infoString);
+    gpMainWindow->setStatusInfo(infoString);
 }
 
 void CommonGUI::showWarning(const QString warningString)
 {
     QMessageBox::warning(gpMainWindow, "Внимание!", warningString);
+    gpMainWindow->setStatusWarning(warningString);
 }
 
 void CommonGUI::showError(const QString errorString)
 {
     QMessageBox::critical(gpMainWindow, "Грешка!", errorString);
+    gpMainWindow->setStatusError(errorString);
 }
 
 bool CommonGUI::showQuestion(const QString questionString)

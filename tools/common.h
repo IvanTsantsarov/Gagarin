@@ -21,6 +21,7 @@ class Common
 public:
     Common();
     ~Common();
+
     static void printEmpty(const QString& str);
 
     static void printInfo(const QString& infoString, bool isTimestamp=false);

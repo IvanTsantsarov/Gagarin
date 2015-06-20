@@ -57,6 +57,7 @@ MainWindow::MainWindow(QWidget *parent) :
     mStatusEdit = new QLineEdit;
     mStatusEdit->setReadOnly(true);
     mStatusEdit->setFocusPolicy(Qt::NoFocus);
+    mStatusEdit->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
     statusBar()->addWidget(mStatusEdit);
 
@@ -90,6 +91,13 @@ void MainWindow::setStatusSuccess(QString msg)
     mStatusEdit->setText(msg);
     mStatusEdit->setStyleSheet("color:green");
 }
+
+void MainWindow::setStatusWarning(QString msg)
+{
+    mStatusEdit->setText(msg);
+    mStatusEdit->setStyleSheet("color:orange");
+}
+
 
 bool MainWindow::login()
 {
