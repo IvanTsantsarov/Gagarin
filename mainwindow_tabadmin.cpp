@@ -92,7 +92,8 @@ bool MainWindow::adminQuerry(QString cmd, bool isNewRow)
     int colsCount = rec.count();
 
     ui->tableAdminQuerryDB->setColumnCount(colsCount);
-    ui->tableAdminQuerryDB->setRowCount(mAdminSqlResult.getQuery().size() + (int)isNewRow);
+    int rowCount = mAdminSqlResult.getQuery().size() + (int)isNewRow;
+    ui->tableAdminQuerryDB->setRowCount(rowCount);
 
     mAdminIsTableFillingNow = true;
     for( int col = 0; col < colsCount; col ++)
@@ -139,14 +140,14 @@ bool MainWindow::adminQuerry(QString cmd, bool isNewRow)
 void MainWindow::on_listAdminTablesNames_currentTextChanged(const QString &currentText)
 {
     mAdminTableName = currentText;
-    QString cmd = QString("SELECT * FROM %1 ORDER BY id").arg(mAdminTableName);
+    QString cmd = QString("SELECT * FROM \"%1\" ORDER BY id").arg(mAdminTableName);
     mAdminIsTableResult = true;
     adminQuerry(cmd, true);
 }
 
 void MainWindow::on_tableAdminQuerryDB_cellChanged(int row, int column)
 {
-    if( mAdminIsTableResult && !mAdminIsTableFillingNow)
+    if( mAdminIsTableResult && !mAdminIsTableFillingNow )
     {
         mAdminTableChanges.append(QPoint(row, column));
         ui->btnAdminSaveTable->setEnabled(true);
@@ -165,10 +166,15 @@ void MainWindow::adminSaveTable(bool isAsk)
             return;
     }
 
+    int lastRowIndex = ui->tableAdminQuerryDB->rowCount() - 1;
     gpSql->transactionStart("Saving table...");
     QPoint pError(-1, -1);
     foreach(QPoint p, mAdminTableChanges )
     {
+
+        // skip inserts
+        if( p.x() == lastRowIndex)
+            continue;
 
         QTableWidgetItem *firstItem = ui->tableAdminQuerryDB->item(p.x(), 0);
         if( !firstItem)
@@ -210,6 +216,48 @@ void MainWindow::adminSaveTable(bool isAsk)
         }
     }
 
+    // check for insert
+    bool isInsert = false;
+    for( int col = 0; col < ui->tableAdminQuerryDB->columnCount(); col ++ )
+    {
+        if( !ui->tableAdminQuerryDB->item(lastRowIndex, col)->text().trimmed().isEmpty())
+        {
+            isInsert = true;
+            break;
+        }
+    }
+
+    if( isInsert)
+    {
+        QString cmdInsert = QString( "INSERT INTO %1(" ).arg(mAdminTableName);
+        int colsCount = ui->tableAdminQuerryDB->columnCount();
+        for( int col = 0; col < colsCount; col ++ )
+        {
+            cmdInsert.append( ui->tableAdminQuerryDB->horizontalHeaderItem(col)->text() );
+            if( col < (colsCount-1) )
+                cmdInsert.append(",");
+        }
+
+        cmdInsert.append(") VALUES( ");
+
+        for( int col = 0; col < colsCount; col ++ )
+        {
+            cmdInsert.append( QString("'%1'").arg(ui->tableAdminQuerryDB->item(lastRowIndex, col)->text()) );
+            if( col < (colsCount-1) )
+                cmdInsert.append(",");
+        }
+
+        cmdInsert.append(")");
+
+        SqlResult r = gpSql->queryFast(cmdInsert);
+        if( r.isError())
+        {
+            CommonGUI::showError( "Възникна грешка при въвеждането на нов ред в базата данни");
+            gpSql->transactionRollback("Saving table...");
+            return;
+        }
+    }
+
     if( pError.x() >= 0)
     {
         CommonGUI::showError( QString(" Възникна грешка при запазването на с-т в клетка (%1,%2)").arg(pError.x()).arg(pError.y()) );
@@ -226,4 +274,28 @@ void MainWindow::adminSaveTable(bool isAsk)
 void MainWindow::on_btnAdminSaveTable_clicked()
 {
     adminSaveTable(false);
+}
+
+void MainWindow::on_btnAdminDeleteRow_clicked()
+{
+    int row = ui->tableAdminQuerryDB->currentRow();
+    if( row < 0)
+    {
+        CommonGUI::showWarning("Моля, изберете първо ред от таблицата!");
+        return;
+    }
+
+    if( !CommonGUI::showQuestion( QString("Сигурни ли сте, че искате да изтриете ред %1 от таблицата?").arg(row+1)) )
+        return;
+
+    bool isOkInt = false;
+    int id = QVariant(ui->tableAdminQuerryDB->item(row, 0)->text()).toInt(&isOkInt);
+
+    if( !isOkInt )
+    {
+        CommonGUI::showError("Невалиден идентификатор на ред!");
+        return;
+    }
+
+
 }

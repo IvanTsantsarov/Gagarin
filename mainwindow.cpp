@@ -296,4 +296,3 @@ void MainWindow::on_tabMain_currentChanged(int index)
         fillConfigTables();
     }
 }
-

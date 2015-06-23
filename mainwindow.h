@@ -120,6 +120,8 @@ private slots:
 
     void on_btnAdminSaveTable_clicked();
 
+    void on_btnAdminDeleteRow_clicked();
+
 private:
     Ui::MainWindow *ui;
 };
