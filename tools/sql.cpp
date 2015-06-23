@@ -16,6 +16,9 @@
 
 #define SQL_ARG_PREFIX "__arg"
 
+// show colums
+//SELECT column_name FROM information_schema.columns WHERE table_name='client';
+
 Sql::Sql()
 {
 }

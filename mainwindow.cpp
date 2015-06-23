@@ -61,6 +61,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
     statusBar()->addWidget(mStatusEdit);
 
+    tabAdmin_init();
+
     // ui->groupTask->setEnabled(false);
 }
 
@@ -74,27 +76,32 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
+void MainWindow::setStatusTimeMsg(QString msg)
+{
+    mStatusEdit->setText( QString("[%1] %2").arg(QTime::currentTime().toString("hh:mm:ss")).arg(msg) );
+}
+
 void MainWindow::setStatusInfo(QString msg)
 {
-    mStatusEdit->setText(msg);
+    setStatusTimeMsg(msg);
     mStatusEdit->setStyleSheet("color:black");
 }
 
 void MainWindow::setStatusError(QString msg)
 {
-    mStatusEdit->setText(msg);
+    setStatusTimeMsg(msg);
     mStatusEdit->setStyleSheet("color:red");
 }
 
 void MainWindow::setStatusSuccess(QString msg)
 {
-    mStatusEdit->setText(msg);
+    setStatusTimeMsg(msg);
     mStatusEdit->setStyleSheet("color:green");
 }
 
 void MainWindow::setStatusWarning(QString msg)
 {
-    mStatusEdit->setText(msg);
+    setStatusTimeMsg(msg);
     mStatusEdit->setStyleSheet("color:orange");
 }
 

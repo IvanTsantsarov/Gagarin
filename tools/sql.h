@@ -40,6 +40,11 @@ public:
         return  mQuery.lastError().type() != QSqlError::NoError;
     }
 
+    QString errorString()
+    {
+        return  mQuery.lastError().text();
+    }
+
 
     inline QSqlQuery& getQuery() { return mQuery; }
     QSqlRecord getRecord(){ return mQuery.record(); }

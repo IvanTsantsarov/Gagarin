@@ -36,6 +36,7 @@ public:
     static QString formatInt(int value);
     static QString formatValue(float value);
     static QString formatQVariant(QVariant value);
+    static QString qvariantGetType(QVariant value);
     static QString chooseUniqueFileName(QDir dir, QString base = "noname", QString extension = "txt");
     static QString getVersionString();
     static QString fileReadAll(QString path);
@@ -45,7 +46,6 @@ public:
     static void setDateTimeFormat(QString dateTimeFormat);
 
     static QString getCurrentIP();
-
 };
 
 #endif

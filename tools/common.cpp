@@ -140,6 +140,50 @@ QString Common::formatQVariant(QVariant value)
 }
 
 
+QString Common::qvariantGetType(QVariant value)
+{
+    QString result;
+    QVariant::Type type = value.type();
+
+    switch(type)
+    {
+    case QMetaType::Bool:
+        result = "boolean";
+        break;
+    case QMetaType::Float:
+    case QVariant::Double:
+        result = "float";
+        break;
+    case QVariant::Int:
+    case QVariant::UInt:
+    case QVariant::ULongLong :
+        result = "integer";
+        break;
+
+    case QVariant::Date:
+        result = "date";
+        break;
+    case QVariant::Time:
+        result = "time";
+        break;
+
+    case QVariant::DateTime:
+        result = "datetime";
+        break;
+    case QVariant::String:
+        result = "string";
+        break;
+    case QVariant::BitArray:
+        result = "binary";
+        break;
+    default:
+        result = "unknown";
+    }
+
+    return result;
+}
+
+
 
 QString Common::chooseUniqueFileName(QDir dir, QString base, QString extension)
 {

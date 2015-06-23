@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include "dialoglogin.h"
+#include "tools/sql.h"
 
 class QTableWidgetItem;
 class QListWidgetItem;
@@ -20,10 +21,18 @@ class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
+    bool mAdminIsTableResult;
+    bool mAdminIsTableFillingNow;
+    QList<QPoint> mAdminTableChanges;
+    SqlResult mAdminSqlResult;
+    QString mAdminTableName;
+
     DialogLogin mLogin;
     QString mIconPath;
     SuggestList* mSuggests;
     QLineEdit* mStatusEdit;
+
+    void adminSaveTable(bool isAsk);
 
     void fillMachines();
     bool checkConfigFields();
@@ -36,12 +45,19 @@ class MainWindow : public QMainWindow
     void fillTasks();
     int getSelectedTask(bool isMsgBox = true);
     void configTaskSelected(QTableWidgetItem *item);
+
+    void tabAdmin_init();
+
+    bool adminQuerry(QString cmd, bool isNewRow = false);
+
+    void setStatusTimeMsg(QString msg);
 public:
     explicit MainWindow(QWidget *parent = 0);
     ~MainWindow();
 
     bool login();
     void logout();
+
 
     void setStatusInfo(QString msg);
     void setStatusError(QString msg);
@@ -94,6 +110,15 @@ private slots:
     void on_listImages_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous);
 
     void on_btnSetSameDate_clicked();
+
+    void on_btnDBExec_clicked();
+
+    void on_listAdminTablesNames_currentTextChanged(const QString &currentText);
+
+
+    void on_tableAdminQuerryDB_cellChanged(int row, int column);
+
+    void on_btnAdminSaveTable_clicked();
 
 private:
     Ui::MainWindow *ui;

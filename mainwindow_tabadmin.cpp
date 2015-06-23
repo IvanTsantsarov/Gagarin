@@ -1,6 +1,37 @@
+#include "ui_mainwindow.h"
+
 #include "mainwindow.h"
+#include "tools/common.h"
 #include "tools/sql.h"
 #include "tools/commongui.h"
+
+void MainWindow::tabAdmin_init()
+{
+    mAdminIsTableFillingNow = false;
+    mAdminIsTableResult = false;
+    ui->btnAdminSaveTable->setEnabled(false);
+    ui->listAdminTablesNames->clear();
+
+
+    QString cmd =
+            "SELECT table_name "
+            "FROM information_schema.tables "
+            "WHERE table_schema='public' "
+            "AND table_type='BASE TABLE'";
+
+    SqlResult r = gpSql->queryFast(cmd);
+    if( r.isError())
+    {
+        gpMainWindow->setStatusError("Базата данни не може да бъде прочетена!");
+        return;
+    }
+
+    do
+    {
+        QString tableName = r.getQuery().value(0).toString();
+        ui->listAdminTablesNames->addItem(tableName);
+    }while(r.getQuery().next());
+}
 
 void MainWindow::on_btnDBInit_clicked()
 {
@@ -22,4 +53,177 @@ void MainWindow::on_btnDBInit_clicked()
 
     if( isOk )
         CommonGUI::showInfo("Базата данни е инициализирана успешно!");
+}
+
+void MainWindow::on_btnDBExec_clicked()
+{
+    QString cmd = ui->editAdminQuerryDB->toPlainText().trimmed();
+    if( cmd.isEmpty())
+    {
+        CommonGUI::showError("Заявката е празна!");
+        return;
+    }
+    mAdminIsTableResult = false;
+    ui->btnAdminSaveTable->setEnabled(false);
+    adminQuerry(cmd);
+}
+
+bool MainWindow::adminQuerry(QString cmd, bool isNewRow)
+{
+    adminSaveTable(true);
+
+    mAdminTableChanges.clear();
+
+    ui->tableAdminQuerryDB->setRowCount(0);
+    ui->tableAdminQuerryDB->setColumnCount(0);
+
+    mAdminSqlResult = gpSql->queryFast(cmd);
+    if( mAdminSqlResult.isError())
+    {
+        gpMainWindow->setStatusError(mAdminSqlResult.errorString());
+        mAdminSqlResult.getQuery().finish();
+        mAdminIsTableResult = false;
+        ui->btnAdminSaveTable->setEnabled(false);
+        return false;
+    }
+
+    // fill record
+    QSqlRecord rec =  mAdminSqlResult.getRecord();
+    int colsCount = rec.count();
+
+    ui->tableAdminQuerryDB->setColumnCount(colsCount);
+    ui->tableAdminQuerryDB->setRowCount(mAdminSqlResult.getQuery().size() + (int)isNewRow);
+
+    mAdminIsTableFillingNow = true;
+    for( int col = 0; col < colsCount; col ++)
+    {
+        QString colName = rec.fieldName(col);
+        ui->tableAdminQuerryDB->setHorizontalHeaderItem(col, new QTableWidgetItem(colName));
+    }
+
+    // fill table
+    int row = 0;
+    do
+    {
+        for( int col = 0; col < colsCount; col ++)
+        {
+            QVariant val = mAdminSqlResult.getQuery().value(col);
+            QString txt = Common::formatQVariant(val);
+            ui->tableAdminQuerryDB->setItem(row, col, new QTableWidgetItem(txt));
+        }
+
+        row ++;
+    }while(mAdminSqlResult.getQuery().next());
+
+    if( isNewRow)
+    {
+        for( int col = 0; col < colsCount; col ++)
+            ui->tableAdminQuerryDB->setItem(row, col, new QTableWidgetItem(""));
+        ui->tableAdminQuerryDB->setVerticalHeaderItem(row, new QTableWidgetItem("*"));
+    }
+
+    ui->tableAdminQuerryDB->resizeColumnsToContents();
+
+    mAdminSqlResult.getQuery().finish();
+
+    mAdminIsTableFillingNow = false;
+
+    if( cmd.length() > 20 )
+        cmd = cmd.left(20).append("...");
+
+    gpMainWindow->setStatusSuccess(QString("Заявката \"%1\" е изпълнена успешно!").arg(cmd) );
+
+    return true;
+}
+
+void MainWindow::on_listAdminTablesNames_currentTextChanged(const QString &currentText)
+{
+    mAdminTableName = currentText;
+    QString cmd = QString("SELECT * FROM %1 ORDER BY id").arg(mAdminTableName);
+    mAdminIsTableResult = true;
+    adminQuerry(cmd, true);
+}
+
+void MainWindow::on_tableAdminQuerryDB_cellChanged(int row, int column)
+{
+    if( mAdminIsTableResult && !mAdminIsTableFillingNow)
+    {
+        mAdminTableChanges.append(QPoint(row, column));
+        ui->btnAdminSaveTable->setEnabled(true);
+    }
+}
+
+void MainWindow::adminSaveTable(bool isAsk)
+{
+
+    if( !mAdminIsTableResult || mAdminTableChanges.count() < 1 )
+        return;
+
+    if( isAsk && (mAdminTableChanges.count() > 0) )
+    {
+        if( !CommonGUI::showQuestion("Искате ли да запазите промените преди това?"))
+            return;
+    }
+
+    gpSql->transactionStart("Saving table...");
+    QPoint pError(-1, -1);
+    foreach(QPoint p, mAdminTableChanges )
+    {
+
+        QTableWidgetItem *firstItem = ui->tableAdminQuerryDB->item(p.x(), 0);
+        if( !firstItem)
+        {
+            pError = p;
+            break;
+        }
+        bool isOkInt = false;
+        int id = QVariant(firstItem->text()).toInt(&isOkInt);
+        if( !isOkInt)
+        {
+            pError = p;
+            break;
+        }
+
+
+        QTableWidgetItem *item = ui->tableAdminQuerryDB->item(p.x(), p.y());
+        if( !item)
+        {
+            pError = p;
+            break;
+        }
+
+
+        QString valStr = item->text();
+        QString colName = ui->tableAdminQuerryDB->horizontalHeaderItem(p.y())->text();
+
+        SqlResult r =
+                gpSql->queryFast( QString("UPDATE %1 SET \"%2\" = '%3' WHERE id = %4")
+                .arg(mAdminTableName)
+                .arg(colName)
+                .arg(valStr)
+                .arg(id) );
+
+        if( r.isError())
+        {
+            pError = p;
+            break;
+        }
+    }
+
+    if( pError.x() >= 0)
+    {
+        CommonGUI::showError( QString(" Възникна грешка при запазването на с-т в клетка (%1,%2)").arg(pError.x()).arg(pError.y()) );
+        gpSql->transactionRollback("Saving table...");
+        return;
+    }
+
+    gpSql->transactionCommit("Saving table...");
+    gpMainWindow->setStatusSuccess(QString("Таблицата %1 е запазена успешно!").arg(mAdminTableName) );
+    mAdminTableChanges.clear();
+    ui->btnAdminSaveTable->setEnabled(false);
+}
+
+void MainWindow::on_btnAdminSaveTable_clicked()
+{
+    adminSaveTable(false);
 }
