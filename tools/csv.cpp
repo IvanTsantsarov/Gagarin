@@ -13,7 +13,7 @@ QString CSV_DELIMETER_IMPORT, CSV_DELIMETER_EXPORT;
 
 void Csv::readSettings()
 {
-    QSettings settings(INI_FILE_PATH, QSettings::IniFormat);
+    GET_SETTINGS(settings);
     int index;
 
     index = settings.value("warehouse_import/delimeter_index").toInt();

@@ -72,7 +72,7 @@ bool Sql::openFromIniFile(QString iniFilePath)
         return false;
     }
 
-    QSettings settings(iniFilePath, QSettings::IniFormat);
+    GET_SETTINGS(settings);
     QString host = settings.value("database/host").toString();
     QString db_name = settings.value("database/name").toString();
     int port = settings.value("database/port").toInt();

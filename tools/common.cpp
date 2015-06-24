@@ -230,6 +230,20 @@ QString Common::fileReadAll(QString path)
     return text;
 }
 
+bool Common::fileWriteAll(QString path, QByteArray data)
+{
+    QFile f(path);
+    if(!f.open(QFile::WriteOnly))
+    {
+        Common::printError( QString("Common::writeReadAll: Opening file: %1").arg(path) );
+        return false;
+    }
+
+    QFileInfo fi(path);
+    return f.write(data) == fi.size();
+}
+
+
 QByteArray Common::fileReadAllBin(QString path)
 {
     QFile f(path);
@@ -276,3 +290,12 @@ QString Common::getCurrentIP()
 
     return sIP;
 }
+
+QString Common::getSettingsPath()
+{
+    if( QFile::exists(INI_FILE_PATH) )
+        return INI_FILE_PATH;
+    else
+        return INI_FILE_PATH_RES;
+}
+

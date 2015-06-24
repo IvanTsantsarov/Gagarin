@@ -41,7 +41,7 @@
             <item>
              <widget class="QTabWidget" name="tabWidget_2">
               <property name="currentIndex">
-               <number>0</number>
+               <number>1</number>
               </property>
               <widget class="QWidget" name="tabDB">
                <attribute name="title">
@@ -163,7 +163,7 @@
                 <item>
                  <layout class="QVBoxLayout" name="verticalLayout_9">
                   <item>
-                   <widget class="QTextEdit" name="textEdit_2"/>
+                   <widget class="QTextEdit" name="editSettings"/>
                   </item>
                   <item>
                    <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -179,6 +179,13 @@
                        </size>
                       </property>
                      </spacer>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="btnSettingsInit">
+                      <property name="text">
+                       <string>Начални</string>
+                      </property>
+                     </widget>
                     </item>
                     <item>
                      <widget class="QPushButton" name="btnSettingsLoad">
@@ -822,7 +829,7 @@
   <tabstop>pushButton</tabstop>
   <tabstop>tableWidget_2</tabstop>
   <tabstop>lineEdit</tabstop>
-  <tabstop>textEdit_2</tabstop>
+  <tabstop>editSettings</tabstop>
   <tabstop>tableAdminQuerryDB</tabstop>
   <tabstop>pushButton_2</tabstop>
   <tabstop>tabWidget_2</tabstop>

@@ -27,20 +27,28 @@ MainWindow::MainWindow(QWidget *parent) :
     mLogin(this),
     ui(new Ui::MainWindow)
 {
-    gpMainWindow = this;
+    ui->setupUi(this);
+
+
+    mStatusEdit = new QLineEdit;
+    mStatusEdit->setReadOnly(true);
+    mStatusEdit->setFocusPolicy(Qt::NoFocus);
+    mStatusEdit->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    statusBar()->addWidget(mStatusEdit);
+
     mSuggests = new SuggestList;
 
-    ui->setupUi(this);
+    gpMainWindow = this;
 
     logout();
 
 
     CommonGUI::tableCreateColumns(ui->tableTasks, "Клиент|Артикул|Материал|Количество|Оставащо к-во|Дата|Експедиция|Предх. оп.|Следв. оп.|Забележка");
 
-    if( !gpSql->openFromIniFile(INI_FILE_PATH))
+    if( !gpSql->openFromIniFile(Common::getSettingsPath()))
     {
-        Common::printError(QString("Opening file %1").arg(INI_FILE_PATH));
-        CommonGUI::showError("При отваряне на файла с настройките.");
+        Common::printError(QString("Opening file %1").arg(Common::getSettingsPath()));
+        CommonGUI::showError("При отваряне на файла с настройките!");
         close();
         return;
     }
@@ -54,12 +62,7 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->dateFilterTo->setDate(QDate::currentDate().addDays(1));
     ui->listImages->setIconSize(QSize(256, 256));
 
-    mStatusEdit = new QLineEdit;
-    mStatusEdit->setReadOnly(true);
-    mStatusEdit->setFocusPolicy(Qt::NoFocus);
-    mStatusEdit->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
-    statusBar()->addWidget(mStatusEdit);
 
     tabAdmin_init();
 
@@ -296,3 +299,4 @@ void MainWindow::on_tabMain_currentChanged(int index)
         fillConfigTables();
     }
 }
+

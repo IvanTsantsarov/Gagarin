@@ -123,6 +123,12 @@ private slots:
 
     void on_btnAdminDeleteRow_clicked();
 
+    void on_btnSettingsInit_clicked();
+
+    void on_btnSettingsLoad_clicked();
+
+    void on_btnSettingsSave_clicked();
+
 private:
     Ui::MainWindow *ui;
 };

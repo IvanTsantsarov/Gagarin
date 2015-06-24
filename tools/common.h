@@ -7,6 +7,7 @@
 #include <QString>
 #include <QStringList>
 #include <QDateTime>
+#include <QSettings>
 
 #define LOG_FILE "log.txt"
 
@@ -41,11 +42,15 @@ public:
     static QString getVersionString();
     static QString fileReadAll(QString path);
     static QByteArray fileReadAllBin(QString path);
+    static bool fileWriteAll(QString path, QByteArray data);
     static void setDateFormat(QString dateFormat);
     static void setTimeFormat(QString timeFormat);
     static void setDateTimeFormat(QString dateTimeFormat);
 
     static QString getCurrentIP();
+
+    static QString getSettingsPath();
 };
 
+#define GET_SETTINGS(__varname) QSettings __varname(Common::getSettingsPath(), QSettings::IniFormat)
 #endif

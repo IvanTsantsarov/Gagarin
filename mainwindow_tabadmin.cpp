@@ -40,6 +40,8 @@ void MainWindow::tabAdmin_init()
     }while(r.getQuery().next());
 
     mSqlHighlite->addKeywords(tableNames, QColor("#993399"), true);
+
+    ui->editSettings->setPlainText( Common::fileReadAll(Common::getSettingsPath()) );
 }
 
 void MainWindow::on_btnDBInit_clicked()
@@ -305,6 +307,28 @@ void MainWindow::on_btnAdminDeleteRow_clicked()
         CommonGUI::showError("Невалиден идентификатор на ред!");
         return;
     }
+}
 
 
+void MainWindow::on_btnSettingsInit_clicked()
+{
+    if( !CommonGUI::showQuestion( "Сигурни ли сте, че искате да върнете инициалните настройки?") )
+        return;
+
+    QFile::remove(INI_FILE_PATH);
+    ui->editSettings->setPlainText( Common::fileReadAll(INI_FILE_PATH_RES) );
+}
+
+void MainWindow::on_btnSettingsLoad_clicked()
+{
+    ui->editSettings->setPlainText( Common::fileReadAll(Common::getSettingsPath()) );
+}
+
+void MainWindow::on_btnSettingsSave_clicked()
+{
+    QString txt = ui->editSettings->toPlainText();
+    if( !Common::fileWriteAll(INI_FILE_PATH, txt.toUtf8()))
+    {
+        CommonGUI::showError("Грешка при запазване на настройките!");
+    }
 }
