@@ -15,7 +15,7 @@ namespace Ui {
 class MainWindow;
 }
 
-
+class Highlighter;
 
 class MainWindow : public QMainWindow
 {
@@ -30,6 +30,7 @@ class MainWindow : public QMainWindow
     DialogLogin mLogin;
     QString mIconPath;
     SuggestList* mSuggests;
+    Highlighter* mSqlHighlite;
     QLineEdit* mStatusEdit;
 
     void adminSaveTable(bool isAsk);

@@ -4,5 +4,6 @@
         <file>etc/settings.ini</file>
         <file>etc/db/fill.sql</file>
         <file>etc/db/init.sql</file>
+        <file>etc/db/keywords.txt</file>
     </qresource>
 </RCC>

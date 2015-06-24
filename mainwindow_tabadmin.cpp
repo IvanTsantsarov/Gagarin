@@ -4,6 +4,8 @@
 #include "tools/common.h"
 #include "tools/sql.h"
 #include "tools/commongui.h"
+#include "highlighter.h"
+
 
 void MainWindow::tabAdmin_init()
 {
@@ -11,6 +13,9 @@ void MainWindow::tabAdmin_init()
     mAdminIsTableResult = false;
     ui->btnAdminSaveTable->setEnabled(false);
     ui->listAdminTablesNames->clear();
+
+    mSqlHighlite = new Highlighter();
+    mSqlHighlite->setDocument(ui->editAdminQuerryDB->document());
 
 
     QString cmd =
@@ -25,12 +30,16 @@ void MainWindow::tabAdmin_init()
         gpMainWindow->setStatusError("Базата данни не може да бъде прочетена!");
         return;
     }
+    QStringList tableNames;
 
     do
     {
         QString tableName = r.getQuery().value(0).toString();
+        tableNames.append(tableName);
         ui->listAdminTablesNames->addItem(tableName);
     }while(r.getQuery().next());
+
+    mSqlHighlite->addKeywords(tableNames, QColor("#993399"), true);
 }
 
 void MainWindow::on_btnDBInit_clicked()
