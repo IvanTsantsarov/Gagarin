@@ -440,7 +440,10 @@ QString CommonGUI::askForPath(QString dirStr, QString fileNameFilter, QString ti
 
     QDir dir(dirStr);
     if( !dir.exists())
+    {
+        Common::printWarning( QString("CommonGUI::askForPath(): Directory \"%1\" not exists!").arg(dirStr) );
         return QString();
+    }
 
     QFileDialog dialog;
     dialog.setFileMode(QFileDialog::AnyFile);

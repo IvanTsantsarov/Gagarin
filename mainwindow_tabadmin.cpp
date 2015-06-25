@@ -4,6 +4,7 @@
 #include "tools/common.h"
 #include "tools/sql.h"
 #include "tools/commongui.h"
+#include "tools/timespan.h"
 #include "highlighter.h"
 
 
@@ -44,6 +45,8 @@ void MainWindow::tabAdmin_init()
     ui->editSettings->setPlainText( Common::fileReadAll(Common::getSettingsPath()) );
 
     ui->editAdminSoftwareDate->setReadOnly(true);
+
+    adminUpdateSoftwareUpdated();
 }
 
 void MainWindow::on_btnDBInit_clicked()
@@ -345,7 +348,7 @@ void MainWindow::on_btnAdminUpdateSoftware_clicked()
         return;
     }
 
-    QString path = CommonGUI::askForPath(QStandardPaths::displayName(QStandardPaths::DesktopLocation), "*.*", "Изберете изпълнимият файл на ");
+    QString path = CommonGUI::askForPath("", "*.*", "Изберете изпълнимият файл на ");
     if( path.isEmpty())
         return;
 
@@ -356,12 +359,12 @@ void MainWindow::on_btnAdminUpdateSoftware_clicked()
         return;
     }
 
-    int id = ui->comboAdminSoftware->currentIndex() + 1;
+    int id_app = ui->comboAdminSoftware->currentIndex() + 1;
     int id_os = ui->comboAdminSoftwareOS->currentIndex() + 1;
 
     SqlResult r =
-            gpSql->queryFast( "UPDATE software SET id_os=?, dt=?, whatsnew=?, data=? WHERE id = ?",
-                                      Sql::ARGS5(id_os, QDateTime::currentDateTime(), whatsnew, data, id), false );
+            gpSql->queryFast( "UPDATE updates SET dt = ?, whatsnew = ?, data = ? WHERE id_app = ? AND  id_os = ?",
+                                      Sql::ARGS5( QDateTime::currentDateTime(), whatsnew, data, id_app, id_os), false );
 
     if( r.isError())
     {
@@ -374,10 +377,10 @@ void MainWindow::on_btnAdminUpdateSoftware_clicked()
 
 void MainWindow::adminUpdateSoftwareUpdated()
 {
-    int id = ui->comboAdminSoftware->currentIndex() + 1;
+    int id_app = ui->comboAdminSoftware->currentIndex() + 1;
     int id_os = ui->comboAdminSoftwareOS->currentIndex() + 1;
 
-    SqlResult r = gpSql->queryFast( "SELECT whatsnew, data FROM software WHERE id = ? AND id_os = ?", Sql::ARGS2(id, id_os) );
+    SqlResult r = gpSql->queryFast( "SELECT whatsnew, dt FROM updates WHERE id_app = ? AND id_os = ?", Sql::ARGS2(id_app, id_os) );
 
     if( r.isError())
     {
@@ -385,14 +388,33 @@ void MainWindow::adminUpdateSoftwareUpdated()
         return;
     }
 
-    if(!r.byIndex(0).isValid())
+    if(!r.rowsCount())
     {
         gpMainWindow->setStatusWarning( QString("Няма данни за %1 за %2!").arg(ui->comboAdminSoftware->currentText()).arg(ui->comboAdminSoftwareOS->currentText()) );
         return;
     }
 
-    QString dt = r.byName("dt").toDateTime().toString("hh:mm:ss dd.MM.yyyy");
-    ui->editAdminSoftwareDate->setText(dt);
+    QDateTime dt = r.byName("dt").toDateTime();
+    QString dtStr = dt.toString("hh:mm:ss dd.MM.yyyy");
+    QDateTime now = QDateTime::currentDateTime();
+    TimeSpan ts(dt, now);
+    QString addStr = " (преди ";
+
+    if( ts.days() )
+        addStr.append(QString("%1 %2").arg(ts.days()).arg(ts.days() == 1 ? "ден" : "дни"));
+    else
+    if( ts.hours() )
+        addStr.append(QString(" %1 %2").arg(ts.hours()).arg(ts.hours() == 1 ? "час" : "часа"));
+    else
+    if( ts.minutes() )
+        addStr.append(QString(" %1 %2").arg(ts.minutes()).arg(ts.minutes() == 1 ? "минута" : "минути"));
+    else
+        addStr.append(QString(" %1 %2").arg(ts.seconds()).arg(ts.seconds() == 1 ? "секунда" : "секунди"));
+
+    addStr.append(")");
+
+
+    ui->editAdminSoftwareDate->setText(dtStr.append(addStr));
 
     QString whatsnew = r.byName("whatsnew").toString();
     ui->editAdminSoftwareUpdate->setPlainText(whatsnew);

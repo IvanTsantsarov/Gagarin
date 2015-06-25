@@ -2,11 +2,15 @@
 INSERT INTO os(name) VALUES( 'Linux');
 INSERT INTO os(name) VALUES( 'Windows');
 
+/******************************************* INSERT AVAILABLE APPLICATIONS ***************************/
+INSERT INTO app(name) VALUES( 'Kiosk');
+INSERT INTO app(name) VALUES( 'Admin');
+
 /******************************************* INSERT 2 SOFWARE ENTRIES ***************************/
-INSERT INTO software( id_os, "name", dt, whatsnew, data) VALUES( '1', 'QtKiosk', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<exe file>');
-INSERT INTO software( id_os, "name", dt, whatsnew, data) VALUES( '1', 'QtAdmin', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<exe file>');
-INSERT INTO software( id_os, "name", dt, whatsnew, data) VALUES( '2', 'QtKiosk.exe', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<exe file>');
-INSERT INTO software( id_os, "name", dt, whatsnew, data) VALUES( '2', 'QtAdmin.exe', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<exe file>');
+INSERT INTO updates( id_app, id_os, "name", dt, whatsnew, data) VALUES( '1', '1', 'QtKiosk', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<elf file>');
+INSERT INTO updates( id_app, id_os, "name", dt, whatsnew, data) VALUES( '2', '1', 'QtAdmin', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<elf file>');
+INSERT INTO updates( id_app, id_os, "name", dt, whatsnew, data) VALUES( '1', '2', 'QtKiosk.exe', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<exe file>');
+INSERT INTO updates( id_app, id_os, "name", dt, whatsnew, data) VALUES( '2', '2', 'QtAdmin.exe', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<exe file>');
 
 /****************************************** USERS ******************************************/
 INSERT INTO user_type("name") VALUES('Администратор');

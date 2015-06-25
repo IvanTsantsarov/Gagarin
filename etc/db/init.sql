@@ -1,5 +1,6 @@
 ﻿DROP TABLE IF EXISTS os CASCADE;
-DROP TABLE IF EXISTS software CASCADE;
+DROP TABLE IF EXISTS app CASCADE;
+DROP TABLE IF EXISTS updates CASCADE;
 DROP TABLE IF EXISTS user_type CASCADE;
 DROP TABLE IF EXISTS "user" CASCADE;
 DROP TABLE IF EXISTS material CASCADE;
@@ -25,16 +26,24 @@ CREATE TABLE os
     CONSTRAINT pkey_os PRIMARY KEY (id)
 );
 
-
-CREATE TABLE software
+CREATE TABLE app
 (
     id SERIAL,
+    name varchar(200),
+    CONSTRAINT pkey_app PRIMARY KEY (id)
+);
+
+
+CREATE TABLE updates
+(
+    id SERIAL,
+    id_app int,
     id_os int,
     name varchar(200),
     dt timestamp,
     whatsnew text,
     data bytea,
-    CONSTRAINT pkey_software PRIMARY KEY (id)
+    CONSTRAINT pkey_updates PRIMARY KEY (id)
 );
 
 

@@ -29,7 +29,8 @@ SOURCES += main.cpp\
     mainwindow_tabcongif.cpp \
     mainwindow_tabadmin.cpp \
     suggest.cpp \
-    highlighter.cpp
+    highlighter.cpp \
+    tools/timespan.cpp
 
 HEADERS  += mainwindow.h \
     dialoglogin.h \
@@ -45,7 +46,8 @@ HEADERS  += mainwindow.h \
     tools/qurlinfo.h \
     sqltools.h \
     suggest.h \
-    highlighter.h
+    highlighter.h \
+    tools/timespan.h
 
 FORMS    += mainwindow.ui \
     dialoglogin.ui \
