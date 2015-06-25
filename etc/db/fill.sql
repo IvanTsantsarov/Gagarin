@@ -1,3 +1,13 @@
+/******************************************* INSERT AVAILABLE OS ***************************/
+INSERT INTO os(name) VALUES( 'Linux');
+INSERT INTO os(name) VALUES( 'Windows');
+
+/******************************************* INSERT 2 SOFWARE ENTRIES ***************************/
+INSERT INTO software( id_os, "name", dt, whatsnew, data) VALUES( '1', 'QtKiosk', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<exe file>');
+INSERT INTO software( id_os, "name", dt, whatsnew, data) VALUES( '1', 'QtAdmin', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<exe file>');
+INSERT INTO software( id_os, "name", dt, whatsnew, data) VALUES( '2', 'QtKiosk.exe', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<exe file>');
+INSERT INTO software( id_os, "name", dt, whatsnew, data) VALUES( '2', 'QtAdmin.exe', to_timestamp('25-06-2015 14:32:00', 'dd-mm-yyyy hh24:mi:ss'), 'initial', '<exe file>');
+
 /****************************************** USERS ******************************************/
 INSERT INTO user_type("name") VALUES('Администратор');
 INSERT INTO user_type("name") VALUES('Конфигуратор');
@@ -195,4 +205,5 @@ INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulac
         VALUES('1','1','2', '380000', '380000', '1', '1', 'Victory Black Slim', '1', '3', 'просто забележка', now() , now(), '3', '5');
 INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt, dt_exped, op_prev, op_next)
                 VALUES('1','2','2', '230000', '230000', '1', '1', 'Victory Ultra Light', '2', '1', 'без забележка', now(), now(), '2', '5');
+
 

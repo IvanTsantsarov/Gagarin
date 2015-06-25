@@ -42,6 +42,8 @@ void MainWindow::tabAdmin_init()
     mSqlHighlite->addKeywords(tableNames, QColor("#993399"), true);
 
     ui->editSettings->setPlainText( Common::fileReadAll(Common::getSettingsPath()) );
+
+    ui->editAdminSoftwareDate->setReadOnly(true);
 }
 
 void MainWindow::on_btnDBInit_clicked()
@@ -282,6 +284,7 @@ void MainWindow::adminSaveTable(bool isAsk)
     ui->btnAdminSaveTable->setEnabled(false);
 }
 
+
 void MainWindow::on_btnAdminSaveTable_clicked()
 {
     adminSaveTable(false);
@@ -331,4 +334,77 @@ void MainWindow::on_btnSettingsSave_clicked()
     {
         CommonGUI::showError("Грешка при запазване на настройките!");
     }
+}
+
+void MainWindow::on_btnAdminUpdateSoftware_clicked()
+{
+    QString whatsnew = ui->editAdminSoftwareUpdate->toPlainText();
+    if( whatsnew.isEmpty())
+    {
+        CommonGUI::showError("Моля попълнете какво е новото във софтуера!");
+        return;
+    }
+
+    QString path = CommonGUI::askForPath(QStandardPaths::displayName(QStandardPaths::DesktopLocation), "*.*", "Изберете изпълнимият файл на ");
+    if( path.isEmpty())
+        return;
+
+    QByteArray data = Common::fileReadAllBin(path);
+    if( data.isEmpty())
+    {
+        CommonGUI::showError("Грешка при четенето на файла!");
+        return;
+    }
+
+    int id = ui->comboAdminSoftware->currentIndex() + 1;
+    int id_os = ui->comboAdminSoftwareOS->currentIndex() + 1;
+
+    SqlResult r =
+            gpSql->queryFast( "UPDATE software SET id_os=?, dt=?, whatsnew=?, data=? WHERE id = ?",
+                                      Sql::ARGS5(id_os, QDateTime::currentDateTime(), whatsnew, data, id), false );
+
+    if( r.isError())
+    {
+        CommonGUI::showError( QString("Възникна грешка при записването в Базата данни на новата версия на %1 за %2! Моля вижте лог-а за грешка..").arg(ui->comboAdminSoftware->currentText()).arg(ui->comboAdminSoftwareOS->currentText()) );
+        return;
+    }
+
+    gpMainWindow->setStatusSuccess( QString("Софтуера %1 за %2 е качен успешно!").arg(ui->comboAdminSoftware->currentText()).arg(ui->comboAdminSoftwareOS->currentText()) );
+}
+
+void MainWindow::adminUpdateSoftwareUpdated()
+{
+    int id = ui->comboAdminSoftware->currentIndex() + 1;
+    int id_os = ui->comboAdminSoftwareOS->currentIndex() + 1;
+
+    SqlResult r = gpSql->queryFast( "SELECT whatsnew, data FROM software WHERE id = ? AND id_os = ?", Sql::ARGS2(id, id_os) );
+
+    if( r.isError())
+    {
+        gpMainWindow->setStatusError( QString("Възникна грешка при четенето в Базата данни за %1 за %2! Моля вижте лог-а за грешка..").arg(ui->comboAdminSoftware->currentText()).arg(ui->comboAdminSoftwareOS->currentText()) );
+        return;
+    }
+
+    if(!r.byIndex(0).isValid())
+    {
+        gpMainWindow->setStatusWarning( QString("Няма данни за %1 за %2!").arg(ui->comboAdminSoftware->currentText()).arg(ui->comboAdminSoftwareOS->currentText()) );
+        return;
+    }
+
+    QString dt = r.byName("dt").toDateTime().toString("hh:mm:ss dd.MM.yyyy");
+    ui->editAdminSoftwareDate->setText(dt);
+
+    QString whatsnew = r.byName("whatsnew").toString();
+    ui->editAdminSoftwareUpdate->setPlainText(whatsnew);
+}
+
+
+void MainWindow::on_comboAdminSoftware_currentIndexChanged(int index)
+{
+    adminUpdateSoftwareUpdated();
+}
+
+void MainWindow::on_comboAdminSoftwareOS_currentIndexChanged(int index)
+{
+    adminUpdateSoftwareUpdated();
 }

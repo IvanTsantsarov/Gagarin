@@ -1,4 +1,6 @@
-﻿DROP TABLE IF EXISTS user_type CASCADE;
+﻿DROP TABLE IF EXISTS os CASCADE;
+DROP TABLE IF EXISTS software CASCADE;
+DROP TABLE IF EXISTS user_type CASCADE;
 DROP TABLE IF EXISTS "user" CASCADE;
 DROP TABLE IF EXISTS material CASCADE;
 DROP TABLE IF EXISTS client CASCADE;
@@ -15,6 +17,25 @@ DROP TABLE IF EXISTS event CASCADE;
 DROP TABLE IF EXISTS log CASCADE;
 DROP TABLE IF EXISTS production CASCADE;
 DROP TABLE IF EXISTS survey CASCADE;
+
+CREATE TABLE os
+(
+    id SERIAL,
+    name varchar(200),
+    CONSTRAINT pkey_os PRIMARY KEY (id)
+);
+
+
+CREATE TABLE software
+(
+    id SERIAL,
+    id_os int,
+    name varchar(200),
+    dt timestamp,
+    whatsnew text,
+    data bytea,
+    CONSTRAINT pkey_software PRIMARY KEY (id)
+);
 
 
 CREATE TABLE user_type
@@ -185,4 +206,6 @@ CREATE TABLE survey
     "desc" character varying(150),
     CONSTRAINT pkey_survey PRIMARY KEY (id)
 );
+
+
 

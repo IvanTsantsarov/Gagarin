@@ -34,6 +34,7 @@ class MainWindow : public QMainWindow
     QLineEdit* mStatusEdit;
 
     void adminSaveTable(bool isAsk);
+    void adminUpdateSoftwareUpdated();
 
     void fillMachines();
     bool checkConfigFields();
@@ -128,6 +129,12 @@ private slots:
     void on_btnSettingsLoad_clicked();
 
     void on_btnSettingsSave_clicked();
+
+    void on_btnAdminUpdateSoftware_clicked();
+
+    void on_comboAdminSoftware_currentIndexChanged(int index);
+
+    void on_comboAdminSoftwareOS_currentIndexChanged(int index);
 
 private:
     Ui::MainWindow *ui;
