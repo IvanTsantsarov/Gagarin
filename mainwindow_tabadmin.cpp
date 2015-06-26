@@ -348,9 +348,18 @@ void MainWindow::on_btnAdminUpdateSoftware_clicked()
         return;
     }
 
-    QString path = CommonGUI::askForPath("", "*.*", "Изберете изпълнимият файл на ");
+    int id_app = ui->comboAdminSoftware->currentIndex() + 1;
+    int id_os = ui->comboAdminSoftwareOS->currentIndex() + 1;
+
+    QString ext = id_os == 1 ? "" : "*.exe";
+
+    QString path = CommonGUI::askForPath(mLastDir, ext, "Изберете изпълнимият файл на ");
     if( path.isEmpty())
         return;
+
+
+    QFileInfo fi(path);
+    mLastDir = fi.absoluteDir().absolutePath();
 
     QByteArray data = Common::fileReadAllBin(path);
     if( data.isEmpty())
@@ -359,8 +368,6 @@ void MainWindow::on_btnAdminUpdateSoftware_clicked()
         return;
     }
 
-    int id_app = ui->comboAdminSoftware->currentIndex() + 1;
-    int id_os = ui->comboAdminSoftwareOS->currentIndex() + 1;
 
     SqlResult r =
             gpSql->queryFast( "UPDATE updates SET dt = ?, whatsnew = ?, data = ? WHERE id_app = ? AND  id_os = ?",
@@ -371,6 +378,8 @@ void MainWindow::on_btnAdminUpdateSoftware_clicked()
         CommonGUI::showError( QString("Възникна грешка при записването в Базата данни на новата версия на %1 за %2! Моля вижте лог-а за грешка..").arg(ui->comboAdminSoftware->currentText()).arg(ui->comboAdminSoftwareOS->currentText()) );
         return;
     }
+
+    adminUpdateSoftwareUpdated();
 
     gpMainWindow->setStatusSuccess( QString("Софтуера %1 за %2 е качен успешно!").arg(ui->comboAdminSoftware->currentText()).arg(ui->comboAdminSoftwareOS->currentText()) );
 }

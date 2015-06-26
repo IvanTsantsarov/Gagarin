@@ -26,6 +26,7 @@ class MainWindow : public QMainWindow
     QList<QPoint> mAdminTableChanges;
     SqlResult mAdminSqlResult;
     QString mAdminTableName;
+    QString mLastDir;
 
     DialogLogin mLogin;
     QString mIconPath;
