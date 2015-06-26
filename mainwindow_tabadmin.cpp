@@ -357,8 +357,9 @@ void MainWindow::on_btnAdminUpdateSoftware_clicked()
     if( path.isEmpty())
         return;
 
-    QDir dir(path);
-    mLastDir = dir.absolutePath();
+
+    QFileInfo fi(path);
+    mLastDir = fi.absoluteDir().absolutePath();
 
     QByteArray data = Common::fileReadAllBin(path);
     if( data.isEmpty())
