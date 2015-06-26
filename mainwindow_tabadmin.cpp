@@ -379,6 +379,8 @@ void MainWindow::on_btnAdminUpdateSoftware_clicked()
         return;
     }
 
+    adminUpdateSoftwareUpdated();
+
     gpMainWindow->setStatusSuccess( QString("Софтуера %1 за %2 е качен успешно!").arg(ui->comboAdminSoftware->currentText()).arg(ui->comboAdminSoftwareOS->currentText()) );
 }
 
