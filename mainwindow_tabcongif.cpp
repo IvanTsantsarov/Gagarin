@@ -260,7 +260,7 @@ void MainWindow::on_btnTaskEdit_clicked()
         return;
     }
 
-    SqlResult r = gpSql->queryFast("UPDATE task SET id_client=?, id_material=?, quantity=?, remains=?, product = ?, id_product_type = ?, id_package_type = ?, dt = ?, dt_exped = ?, op_prev = ?, op_next = ?, note = ? "
+    SqlResult r = gpSql->queryFast("UPDATE task SET id_client=?, id_material=?, quantity=?, remains=?, product = ?, id_product_type = ?, id_package_type = ?, note = ?, dt = ?, dt_exped = ?, op_prev = ?, op_next = ? "
                                    "WHERE id = ?",
                                    Sql::ARGS13( ui->editClient->property("id"),     // id_client
                                                ui->editMaterial->property("id"),    // id_material
@@ -269,11 +269,11 @@ void MainWindow::on_btnTaskEdit_clicked()
                                                ui->editProduct->text(),                 // product
                                                ui->comboProductType->currentData().toInt(), // id_product_type
                                                ui->comboPackageType->currentData().toInt(), // id_package_type
+                                               ui->editNote->toPlainText(),             // note
                                                ui->date->date(),                        // dt
                                                ui->dateExped->date(),                   // dt_exped
                                                ui->editPrevOp->property("id"),          // op_prev
                                                ui->editNextOp->property("id"),          // op_next
-                                               ui->editNote->toPlainText(),             // note
                                                id_task));
     if( r.isError() )
     {
@@ -301,24 +301,25 @@ void MainWindow::on_btnTaskAdd_clicked()
         return;
     }
 
-    SqlResult r = gpSql->queryFast("INSERT INTO "
-                                   "task( id_client, id_material, quantity, remains, circulacions, status, product, id_product_type, id_package_type, dt, dt_exped, op_prev, op_next, note) "
-                                   "VALUES( ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?) "
-                                   "WHERE id_machine = ?",
-                                   Sql::ARGS14( ui->editClient->property("id"), // id_client
-                                               ui->editMaterial->property("id"),// id_material
+    SqlResult r = gpSql->queryFast(
+                "INSERT INTO "
+                "task( id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt, dt_exped, op_prev, op_next) "
+                "VALUES( ?, ?, ?, ?, ?, '1', '1', ?, ?, ?, ?, ?, ?, ?, ?) ",
+                                   Sql::ARGS13( ui->editClient->property("id"),         // id_client
+                                               ui->editMaterial->property("id"),        // id_material
+                                               ui->comboMachine->currentData().toInt(), // id_machine
                                                ui->spinQuantity->value(),               // quantity
                                                ui->spinRemains->value(),                // remains
-                                               1,                                       // circulacions
                                                ui->editProduct->text(),                 // product
                                                ui->comboProductType->currentData().toInt(), // id_product_type
                                                ui->comboPackageType->currentData().toInt(), // id_package_type
+                                               ui->editNote->toPlainText(),             // note
                                                ui->date->date(),                        // dt
                                                ui->dateExped->date(),                   // dt_exped
                                                ui->editPrevOp->property("id"),          // op_prev
-                                               ui->editNextOp->property("id"),          // op_next
-                                               ui->editNote->toPlainText(),             // note
-                                               ui->comboMachine->currentData().toInt()));// id_machine
+                                               ui->editNextOp->property("id")) );        // op_next
+
+
     if( r.isError() )
     {
         CommonGUI::showError("Грешка при добавяне на задача!");
