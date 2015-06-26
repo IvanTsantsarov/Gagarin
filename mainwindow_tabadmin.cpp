@@ -348,9 +348,17 @@ void MainWindow::on_btnAdminUpdateSoftware_clicked()
         return;
     }
 
-    QString path = CommonGUI::askForPath("", "*.*", "Изберете изпълнимият файл на ");
+    int id_app = ui->comboAdminSoftware->currentIndex() + 1;
+    int id_os = ui->comboAdminSoftwareOS->currentIndex() + 1;
+
+    QString ext = id_os == 1 ? "" : "*.exe";
+
+    QString path = CommonGUI::askForPath(mLastDir, ext, "Изберете изпълнимият файл на ");
     if( path.isEmpty())
         return;
+
+    QDir dir(path);
+    mLastDir = dir.absolutePath();
 
     QByteArray data = Common::fileReadAllBin(path);
     if( data.isEmpty())
@@ -359,8 +367,6 @@ void MainWindow::on_btnAdminUpdateSoftware_clicked()
         return;
     }
 
-    int id_app = ui->comboAdminSoftware->currentIndex() + 1;
-    int id_os = ui->comboAdminSoftwareOS->currentIndex() + 1;
 
     SqlResult r =
             gpSql->queryFast( "UPDATE updates SET dt = ?, whatsnew = ?, data = ? WHERE id_app = ? AND  id_os = ?",
