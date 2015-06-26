@@ -230,11 +230,6 @@
                         <string>Име</string>
                        </property>
                       </column>
-                      <column>
-                       <property name="text">
-                        <string>Тип</string>
-                       </property>
-                      </column>
                      </widget>
                     </item>
                    </layout>
