@@ -50,6 +50,7 @@ class MainWindow : public QMainWindow
     void configTaskSelected(QTableWidgetItem *item);
 
     void tabAdmin_init();
+    void tabConfig_init();
 
     bool adminQuerry(QString cmd, bool isNewRow = false);
 
