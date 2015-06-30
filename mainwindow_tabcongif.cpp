@@ -8,6 +8,21 @@
 #include "tools/common.h"
 #include "suggest.h"
 
+void MainWindow::tabConfig_init()
+{
+    CommonGUI::tableCreateColumns(ui->tableTasks, "Клиент|Артикул|Материал|К-во|Ост. к-во|Дата|Експ.|Предх.|Следв.|Забележка");
+
+    ui->tableTasks->hideColumn(9);
+
+    fillMachines();
+    fillConfigTables();
+
+    ui->dateFilterFrom->setDate(QDate::currentDate());
+    ui->dateFilterTo->setDate(QDate::currentDate().addDays(1));
+    ui->listImages->setIconSize(QSize(256, 256));
+
+}
+
 void MainWindow::fillMachines()
 {
     SqlResult r = gpSql->queryFast("SELECT id, \"name\" FROM machine");

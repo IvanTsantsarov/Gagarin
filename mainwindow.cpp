@@ -42,7 +42,7 @@ MainWindow::MainWindow(QWidget *parent) :
     logout();
 
 
-    CommonGUI::tableCreateColumns(ui->tableTasks, "Клиент|Артикул|Материал|Количество|Оставащо к-во|Дата|Експедиция|Предх. оп.|Следв. оп.|Забележка");
+
 
     if( !gpSql->openFromIniFile(Common::getSettingsPath()))
     {
@@ -54,14 +54,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
     login();
 
-    fillMachines();
-    fillConfigTables();
-
-    ui->dateFilterFrom->setDate(QDate::currentDate());
-    ui->dateFilterTo->setDate(QDate::currentDate().addDays(1));
-    ui->listImages->setIconSize(QSize(256, 256));
-
-
+    tabConfig_init();
 
     tabAdmin_init();
 
