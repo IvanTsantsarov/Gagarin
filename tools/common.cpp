@@ -299,3 +299,20 @@ QString Common::getSettingsPath()
         return INI_FILE_PATH_RES;
 }
 
+QTextCharFormat Common::setQTextCharFormat(int pointSize, bool isBold, bool isItalic, bool isUnderline, QString family)
+{
+    QTextCharFormat fmt;
+    QFont fmtFont(fmt.font());
+    fmtFont.setPointSize(pointSize);
+    fmtFont.setBold(isBold);
+    fmtFont.setUnderline(isUnderline);
+    fmtFont.setItalic(isItalic);
+
+    if( !family.isEmpty())
+        fmtFont.setFamily(family);
+
+    fmt.setFont(fmtFont);
+
+    return fmt;
+}
+

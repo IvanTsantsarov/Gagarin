@@ -19,7 +19,6 @@
 #include "suggest.h"
 
 
-
 MainWindow* gpMainWindow;
 
 MainWindow::MainWindow(QWidget *parent) :
@@ -184,9 +183,12 @@ void MainWindow::on_action_3_triggered()
 
 void MainWindow::on_btnPrint_clicked()
 {
+    if( !mDlgPrint.ask(ui->dateFilterFrom->date()))
+        return;
+
     QPrinter printer(QPrinter::HighResolution);
     printer.setPaperSize(QPrinter::A4);
-    printer.setOrientation(QPrinter::Landscape);
+    printer.setOrientation(QPrinter::Portrait);
     printer.newPage();
 
     QPrintPreviewDialog ppd(&printer, this);
@@ -203,7 +205,21 @@ void MainWindow::printTaskListSlot(QPrinter* printer)
 
 bool MainWindow::printTaskList(QPrinter* printer)
 {
-    bool isOneDay = ui->dateFilterFrom->date() == ui->dateFilterTo->date();
+    QList<MachineCheckResult> machines = mDlgPrint.getMachines();
+    if( machines.count() < 1)
+    {
+        return false;
+    }
+
+    QDate date = ui->dateFilterFrom->date();
+
+    QString tableHeaderString = "Клиент|Асортимент|Материал|Тираж|Предх.|Посл.|Експед.";
+    QStringList tableHeaderStrings = tableHeaderString.split('|');
+    int colsCount = tableHeaderStrings.count();
+
+    QString tableColsString = "n_client|note|n_material|quantity|n_prev|n_next|dt_exped";
+    QStringList tableColNames = tableColsString.split('|');
+
 
     QTextTableFormat tableFormat;
     tableFormat.setCellPadding(2);
@@ -211,86 +227,170 @@ bool MainWindow::printTaskList(QPrinter* printer)
     tableFormat.setBorderStyle(QTextFrameFormat::BorderStyle_Solid);
     tableFormat.setBorder(5);
     tableFormat.setCellSpacing(0);
-    tableFormat.setAlignment(Qt::AlignHCenter | Qt::AlignVCenter);
+    tableFormat.setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
 
 
     QTextBrowser* tb = new QTextBrowser(this);
     QTextCursor cursor = tb->textCursor();
     cursor.movePosition(QTextCursor::Start);
 
-    // title format
-    QTextCharFormat titleFormat;
-    QFont titleFont(titleFormat.font());
-    titleFont.setPointSize(14);
-    titleFont.setBold(true);
-    titleFormat.setFont(titleFont);
-
-    // cell char format
-    QTextCharFormat cellFormat;
-    QFont cellFont(cellFormat.font());
-    cellFont.setPointSize(14);
-    cellFormat.setFont(cellFont);
-
-    cursor.setCharFormat(titleFormat);
-    QString dateStr = ui->dateFilterFrom->date().toString("dd.MM.yyyy");
-
-    if( !isOneDay )
-        dateStr.append(ui->dateFilterTo->date().toString(" - dd.MM.yyyy"));
-
-    cursor.insertText(QString("Наряд за %1, %2\n\n").arg(dateStr).arg(ui->comboMachine->currentText()) );
-
-
-    QList<int> colsIdx;
-    colsIdx.append(0);
-    colsIdx.append(1);
-    colsIdx.append(2);
-    colsIdx.append(3);
-    if( !isOneDay)
-        colsIdx.append(5);
-    colsIdx.append(6);
-    colsIdx.append(7);
-    colsIdx.append(8);
-    colsIdx.append(9);
-
-
-    QTextTable* table = cursor.insertTable(ui->tableTasks->rowCount() + 1, colsIdx.count() );
-    table->setFormat(tableFormat);
+    // formats
+    QTextCharFormat titleFormat = Common::setQTextCharFormat(14, true, false, false, "Times New Roman");
+    QTextCharFormat titleFormat2 = Common::setQTextCharFormat(12, false, false, false, "Times New Roman");
+    QTextCharFormat dateFormat = Common::setQTextCharFormat(14, false, true, false, "Times New Roman");
+    QTextCharFormat cellFormat = Common::setQTextCharFormat(10, false, false, false, "Ariel");
+    QTextCharFormat cellFormatBold = Common::setQTextCharFormat(10, true, false, false, "Ariel");
+    QTextCharFormat machineFormat = Common::setQTextCharFormat(16, true, false, false, "Ariel");
+    QTextCharFormat authorFormat = Common::setQTextCharFormat(14, false, false, false, "Ariel");
 
     QTextBlockFormat centerAlignment;
     centerAlignment.setAlignment(Qt::AlignHCenter);
 
-    int idx = 0;
-    foreach( int col, colsIdx)
-    {
-        QTextTableCell cell = table->cellAt(0, idx);
-        cell.setFormat(titleFormat);
-        cell.firstCursorPosition().setBlockFormat(centerAlignment);
-        cell.firstCursorPosition().insertText(ui->tableTasks->horizontalHeaderItem(col)->text());
-        idx ++;
-    }
+    QTextBlockFormat leftAlignment;
+    leftAlignment.setAlignment(Qt::AlignLeft);
 
 
-    for( int row = 0; row < ui->tableTasks->rowCount(); row ++)
+    // print header
+/*
+    QTextFrameFormat titleFrameFormat;
+    titleFrameFormat.setBorder(4);
+    QFontMetrics fm(titleFormat.font());
+    QString titleString = QString("\"ЮРИЙ ГАГАРИН\" АД               ФК:%1").arg(mDlgPrint.getFK());
+    QRect titleRect = fm.boundingRect(titleString);
+    titleFrameFormat.setHeight(titleRect.height());
+    titleFrameFormat.setWidth(titleRect.width());
+    QTextFrame* titleFrame = cursor.insertFrame(titleFrameFormat);
+    QTextCursor titleCursor = titleFrame->firstCursorPosition();
+    titleCursor.setCharFormat(titleFormat);
+    titleCursor.insertText(titleString);
+    QTextBlockFormat titleBlockFormat = cursor.blockFormat();
+    titleBlockFormat.setAlignment(Qt::AlignCenter);
+    cursor.setBlockFormat(titleBlockFormat);
+    titleFrame->document()->print(printer);
+*/
+
+
+    // print header
+    cursor.insertBlock();
+    QTextBlockFormat titleBlockFormat = cursor.blockFormat();
+    titleBlockFormat.setAlignment(Qt::AlignCenter);
+    cursor.setBlockFormat(titleBlockFormat);
+    cursor.setCharFormat(titleFormat);
+    QString titleString = QString("\"ЮРИЙ ГАГАРИН\" АД               ФК:%1\n\n").arg(mDlgPrint.getFK());
+    cursor.insertText(titleString);
+
+    // print second header
+    cursor.setCharFormat(titleFormat2);
+    cursor.insertText(mDlgPrint.getHeader().append("\n"));
+
+
+    // print date
+    cursor.insertBlock();
+    QString dateStr = date.toString("dd.MM.yyyy");
+    cursor.setCharFormat(dateFormat);
+    cursor.insertText(QString("Дата: %1\n").arg(dateStr));
+    cursor.setCharFormat(titleFormat);
+
+
+    bool isFirstMachine = true;
+    int machinesScheduleCount = 0;
+    foreach(MachineCheckResult cr, machines)
     {
-        int idx = 0;
-        foreach( int col, colsIdx)
+
+        SqlResult r = gpSql->queryFast(
+            "SELECT t.id, c.name AS n_client, t.note, m.name AS n_material, t.quantity, opp.name AS n_prev, opn.name AS n_next, t.dt_exped "
+            "FROM task as t "
+            "LEFT JOIN client as c ON t.id_client = c.id "
+            "LEFT JOIN material as m ON t.id_material = m.id "
+            "LEFT JOIN operation as opp ON t.op_prev = opp.id "
+            "LEFT JOIN operation as opn ON t.op_next = opn.id "
+            "WHERE (t.status=1 OR t.status=2 OR t.status=3) AND t.id_machine = ? AND date(t.dt) = ?",
+            Sql::ARGS2(cr.machineId, date) );
+
+        if( r.isError() )
         {
-            QTextTableCell cell = table->cellAt(row+1, idx);
-            cell.setFormat(cellFormat);
-            cell.firstCursorPosition().setBlockFormat(centerAlignment);
-            cell.firstCursorPosition().insertText(ui->tableTasks->item(row, col)->text());
-            idx ++;
+            CommonGUI::showError("При връзка с базата данни. Моля, опитайте отново или потърсете помощ от администратора");
+            return false;
         }
+
+
+        int rowsCount = r.rowsCount();
+        if( rowsCount < 1)
+            continue;
+
+        machinesScheduleCount ++;
+
+        // print machine
+        cursor.insertBlock();
+        cursor.setBlockFormat(leftAlignment);
+        cursor.setCharFormat(machineFormat);
+        cursor.insertText(QString("%1").arg(cr.mName) );
+
+        QTextTable* table = cursor.insertTable(rowsCount + (int)isFirstMachine, colsCount,  tableFormat);
+
+
+        if( isFirstMachine )
+        {
+            // print header
+            int idx = 0;
+            foreach( QString headerStr, tableHeaderStrings)
+            {
+                QTextTableCell cell = table->cellAt(0, idx);
+                cell.setFormat(cellFormatBold);
+                cell.firstCursorPosition().setBlockFormat(centerAlignment);
+                cell.firstCursorPosition().insertText(headerStr);
+                idx ++;
+            }
+        }
+
+
+        // print table
+        for( int row = 0; row < rowsCount; row ++)
+        {
+            for( int col = 0; col < colsCount; col ++)
+            {
+                QTextTableCell cell = table->cellAt(row+(int)isFirstMachine, col);
+                cell.firstCursorPosition().setBlockFormat(centerAlignment);
+                QString colName = tableColNames.at(col);
+                if( colName == "quantity")
+                    cell.setFormat(cellFormatBold);
+                else
+                    cell.setFormat(cellFormat);
+
+                if( colName == "dt_exped")
+                    cell.firstCursorPosition().insertText(r.byName(colName).toDate().toString(DATE_TABLEWIDGET_FORMAT));
+                else
+                    cell.firstCursorPosition().insertText(r.byName(colName).toString());
+            }
+
+            r.next();
+        }
+
+        table->document()->print(printer);
+
+        cursor.movePosition(QTextCursor::End);
+
+        isFirstMachine = false;
     }
 
-    table->document()->print(printer);
+    // print author
+    QTextBlockFormat authorBlockFormat = cursor.blockFormat();
+    authorBlockFormat.setAlignment(Qt::AlignRight);
+    cursor.setBlockFormat(authorBlockFormat);
+    cursor.setCharFormat(authorFormat);
+    cursor.insertText(QString("\n\n%1").arg(mDlgPrint.getAuthor()));
+
+    tb->document()->print(printer);
 
     delete tb;
+
+    if( machinesScheduleCount  < 0)
+        return false;
 
     return true;
 }
 
-void MainWindow::on_tabMain_currentChanged(int index)
+void MainWindow::on_tabMain_currentChanged(int )
 {
     QWidget* widget = ui->tabMain->currentWidget();
     if( widget == ui->tabConfig )

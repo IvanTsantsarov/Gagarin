@@ -18,15 +18,25 @@ class SqlResult
     friend class Sql;
 
 public:
-    QVariant byName(QString name, int row = 0)
+    QVariant byName(QString name, int row = -1)
     {
-        mQuery.seek(row, false);
+        if( row >= 0)
+            mQuery.seek(row, false);
+        else
+        if( rowsCount() == 1 )
+            mQuery.seek(0, false);
+
+
         return mQuery.value(name);
     }
 
-    QVariant byIndex(int col, int row = 0)
+    QVariant byIndex(int col, int row = -1)
     {
-        mQuery.seek(row, false);
+        if( row >= 0)
+            mQuery.seek(row, false);
+        else
+        if( rowsCount() == 1 )
+            mQuery.seek(0, false);
         return mQuery.value(col);
     }
 
@@ -48,6 +58,8 @@ public:
 
     inline QSqlQuery& getQuery() { return mQuery; }
     QSqlRecord getRecord(){ return mQuery.record(); }
+    bool next(){ return mQuery.next();}
+    bool first(){ return mQuery.first();}
 };
 
 

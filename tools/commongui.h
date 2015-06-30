@@ -31,6 +31,7 @@ class QPushButton;
 class QWidget;
 class QPoint;
 class QComboBox;
+class QMainWindow;
 
 
 struct RowStructItem

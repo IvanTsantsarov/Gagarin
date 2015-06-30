@@ -8,6 +8,7 @@
 #include <QStringList>
 #include <QDateTime>
 #include <QSettings>
+#include  <QTextTableFormat>
 
 #define LOG_FILE "log.txt"
 
@@ -50,6 +51,8 @@ public:
     static QString getCurrentIP();
 
     static QString getSettingsPath();
+
+    static QTextCharFormat setQTextCharFormat(int pointSize, bool isBold = false, bool isItalic = false, bool isUnderline = false, QString family = QString());
 };
 
 #define GET_SETTINGS(__varname) QSettings __varname(Common::getSettingsPath(), QSettings::IniFormat)

@@ -30,7 +30,8 @@ SOURCES += main.cpp\
     mainwindow_tabadmin.cpp \
     suggest.cpp \
     highlighter.cpp \
-    tools/timespan.cpp
+    tools/timespan.cpp \
+    dialogprint.cpp
 
 HEADERS  += mainwindow.h \
     dialoglogin.h \
@@ -47,11 +48,13 @@ HEADERS  += mainwindow.h \
     sqltools.h \
     suggest.h \
     highlighter.h \
-    tools/timespan.h
+    tools/timespan.h \
+    dialogprint.h
 
 FORMS    += mainwindow.ui \
     dialoglogin.ui \
-    tools/dialogwait.ui
+    tools/dialogwait.ui \
+    dialogprint.ui
 
 DISTFILES += \
     etc/settings.ini \

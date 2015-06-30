@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include "dialoglogin.h"
 #include "tools/sql.h"
+#include "dialogprint.h"
 
 class QTableWidgetItem;
 class QListWidgetItem;
@@ -20,6 +21,8 @@ class Highlighter;
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
+
+    DialogPrint mDlgPrint;
 
     bool mAdminIsTableResult;
     bool mAdminIsTableFillingNow;
@@ -106,7 +109,7 @@ private slots:
 
     void on_tableTasks_itemSelectionChanged();
 
-    void on_tabMain_currentChanged(int index);
+    void on_tabMain_currentChanged(int);
 
     void on_btnImageRename_clicked();
 
