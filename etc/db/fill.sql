@@ -20,11 +20,11 @@ INSERT INTO user_type("name") VALUES('Посетител');
 INSERT INTO user_type("name") VALUES('Супер админ');
 
 /*pass is md5 sum*/
-INSERT INTO "user"("name", "pass", id_user_type) VALUES('admin', '202cb962ac59075b964b07152d234b70', '1' ); /*pass=123*/
-INSERT INTO "user"("name", "pass", id_user_type) VALUES('config', '202cb962ac59075b964b07152d234b70', '2' ); /*pass=123*/
-INSERT INTO "user"("name", "pass", id_user_type) VALUES('manager', '202cb962ac59075b964b07152d234b70', '3' ); /*pass=123*/
-INSERT INTO "user"("name", "pass", id_user_type) VALUES('user', '202cb962ac59075b964b07152d234b70', '4' ); /*pass=123*/
-INSERT INTO "user"("name", "pass", id_user_type) VALUES('super', '9b5cfc01255fcbf1ef3249c2d146a76c', '5' ); /*mine*/
+INSERT INTO "user"("name", "pass", id_user_type, is_deleted) VALUES('admin', '202cb962ac59075b964b07152d234b70', '1', 'false' ); /*pass=123*/
+INSERT INTO "user"("name", "pass", id_user_type, is_deleted) VALUES('config', '202cb962ac59075b964b07152d234b70', '2', 'false' ); /*pass=123*/
+INSERT INTO "user"("name", "pass", id_user_type, is_deleted) VALUES('manager', '202cb962ac59075b964b07152d234b70', '3', 'false' ); /*pass=123*/
+INSERT INTO "user"("name", "pass", id_user_type, is_deleted) VALUES('user', '202cb962ac59075b964b07152d234b70', '4', 'false' ); /*pass=123*/
+INSERT INTO "user"("name", "pass", id_user_type, is_deleted) VALUES('super', '9b5cfc01255fcbf1ef3249c2d146a76c', '5', 'false' ); /*mine*/
 
 
 /****************************************** EVENTS ******************************************/

@@ -1,3 +1,4 @@
+#include <QCryptographicHash>
 #include "ui_mainwindow.h"
 
 #include "mainwindow.h"
@@ -61,20 +62,7 @@ void MainWindow::on_btnDBInit_clicked()
     if( !CommonGUI::showQuestion("Сигурни ли сте, че искате преинициализирате базата данни? ВНИМАНИЕ! Това ще унищожи всичката запазена информация!"))
         return;
 
-    bool isOk = true;
-    if( !gpSql->execFile(":etc/db/init.sql") )
-    {
-        CommonGUI::showError("Грешка при инициализирането на базата данни!");
-        isOk = false;
-    }
-
-    if( !gpSql->execFile(":etc/db/fill.sql") )
-    {
-        CommonGUI::showError("Грешка при попълването на базата данни!");
-        isOk = false;
-    }
-
-    if( isOk )
+    if( adminInitDB() )
         CommonGUI::showInfo("Базата данни е инициализирана успешно!");
 }
 
@@ -228,7 +216,7 @@ void MainWindow::adminSaveTable(bool isAsk)
         QString colName = ui->tableAdminQuerryDB->horizontalHeaderItem(p.y())->text();
 
         SqlResult r =
-                gpSql->queryFast( QString("UPDATE %1 SET \"%2\" = '%3' WHERE id = %4")
+                gpSql->queryFast( QString("UPDATE \"%1\" SET \"%2\" = '%3' WHERE id = %4")
                 .arg(mAdminTableName)
                 .arg(colName)
                 .arg(valStr)
@@ -254,7 +242,7 @@ void MainWindow::adminSaveTable(bool isAsk)
 
     if( isInsert)
     {
-        QString cmdInsert = QString( "INSERT INTO %1(" ).arg(mAdminTableName);
+        QString cmdInsert = QString( "INSERT INTO \"%1\"(" ).arg(mAdminTableName);
         int colsCount = ui->tableAdminQuerryDB->columnCount();
         for( int col = 0; col < colsCount; col ++ )
         {
@@ -469,14 +457,9 @@ bool MainWindow::adminUsersFillTable()
         ui->editUsersPass->setMaxLength(4);
         ui->editUsersPass->setInputMask("9999");
 
-        QList<bool> verticalHeaderMarks;
-        SqlResult r = gpSql->queryFast("SELECT id, \"name\", id_internal, is_deleted FROM worker");
-        do{
-           verticalHeaderMarks.append(r.byName("is_deleted").toBool());
-        }while(r.next());
+        SqlResult r = gpSql->queryFast("SELECT id, \"name\", id_internal FROM worker WHERE is_deleted = 'false' ORDER BY \"name\" ");
 
-        r.first();
-        CommonGUI::tableFill(ui->tableUsers, r.getQuery(), 1, &verticalHeaderMarks);
+        CommonGUI::tableFill(ui->tableUsers, r.getQuery(), 1);
     }else
     {
         // administration
@@ -485,11 +468,29 @@ bool MainWindow::adminUsersFillTable()
         ui->editUsersPass->setMaxLength(20);
 
         CommonGUI::tableCreateColumns(ui->tableUsers, "Име|Тип");
-        SqlResult r = gpSql->queryFast("SELECT u.id, u.name, ut.name FROM \"user\" AS u LEFT JOIN user_type AS ut ON u.id_user_type = ut.id");
+        SqlResult r = gpSql->queryFast("SELECT u.id, u.name, ut.name, is_deleted FROM \"user\" AS u LEFT JOIN user_type AS ut ON u.id_user_type = ut.id WHERE is_deleted = 'false' ORDER BY u.name");
         CommonGUI::tableFill(ui->tableUsers, r.getQuery(), 1);
     }
 
     return true;
+}
+
+bool MainWindow::adminInitDB()
+{
+    bool isOk = true;
+    if( !gpSql->execFile(":etc/db/init.sql") )
+    {
+        CommonGUI::showError("Грешка при инициализирането на базата данни!");
+        isOk = false;
+    }
+
+    if( !gpSql->execFile(":etc/db/fill.sql") )
+    {
+        CommonGUI::showError("Грешка при попълването на базата данни!");
+        isOk = false;
+    }
+
+    return false;
 }
 
 
@@ -596,6 +597,9 @@ void MainWindow::on_btnUsersEdit_clicked()
 
     SqlResult r;
 
+    if( !CommonGUI::showQuestion(QString("Редактиране на потребител?\nИме:%1").arg(ui->editUsersName->text())) )
+        return;
+
     if(ui->radioUsersWorkers->isChecked())
     {
         // workers
@@ -605,8 +609,10 @@ void MainWindow::on_btnUsersEdit_clicked()
     }else
     {
         // adminstration
-        r = gpSql->queryFast( QString("UPDATE user SET \"name\" = ?, pass = ?, id_user_type = ? WHERE id = ?"),
-                          Sql::ARGS4(ui->editUsersName->text(), ui->editUsersPass->text(), ui->comboUsersType->currentIndex() + 1, id), false );
+        QString pass = ui->editUsersPass->text();
+        QString passHash = QString( QCryptographicHash::hash(pass.toUtf8(), QCryptographicHash::Md5).toHex() );
+        r = gpSql->queryFast( QString("UPDATE \"user\" SET \"name\" = ?, pass = ?, id_user_type = ? WHERE id = ?"),
+                          Sql::ARGS4(ui->editUsersName->text(), passHash, ui->comboUsersType->currentIndex() + 1, id), false );
     }
 
     if( r.isError())
@@ -624,18 +630,23 @@ void MainWindow::on_btnUsersNew_clicked()
     if( !adminUsersCheckFields() )
         return;
 
+    if( !CommonGUI::showQuestion(QString("Създаване на потребител?\nИме:%1").arg(ui->editUsersName->text())) )
+        return;
+
     SqlResult r;
 
     if(ui->radioUsersWorkers->isChecked())
     {
         // workers
-        r = gpSql->queryFast( QString("INSERT INTO worker(\"name\", id_internal, pin) VALUES (?, ?, ?)"),
+        r = gpSql->queryFast( QString("INSERT INTO worker(\"name\", id_internal, pin, is_deleted) VALUES (?, ?, ?, 'false')"),
                           Sql::ARGS3(ui->editUsersName->text(), ui->editUsersNumber->text(), ui->editUsersPass->text()), false );
     }else
     {
         // adminstration
-        r = gpSql->queryFast( QString("INSERT INTO user(\"name\", pass, id_user_type) VALUES(?, ?, ?)"),
-                          Sql::ARGS3(ui->editUsersName->text(), ui->editUsersPass->text(), ui->comboUsersType->currentIndex() + 1), false );
+        QString pass = ui->editUsersPass->text();
+        QString passHash = QString( QCryptographicHash::hash(pass.toUtf8(), QCryptographicHash::Md5).toHex() );
+        r = gpSql->queryFast( QString("INSERT INTO \"user\"(\"name\", pass, id_user_type, is_deleted) VALUES(?, ?, ?, 'false')"),
+                          Sql::ARGS3(ui->editUsersName->text(), passHash, ui->comboUsersType->currentIndex() + 1), false );
     }
 
     if( r.isError())
@@ -645,5 +656,36 @@ void MainWindow::on_btnUsersNew_clicked()
     }
 
     CommonGUI::showInfo("Служителят е добавен успешно!");
+    adminUsersFillTable();
+}
+
+void MainWindow::on_btnUsersDelete_clicked()
+{
+    QString name = ui->editUsersName->text();
+    if( !CommonGUI::showQuestion(QString("Изтриване на потребител?\nИме:%1").arg(name)) )
+        return;
+
+    QTableWidgetItem * item = ui->tableUsers->currentItem();
+
+    if( !item)
+        return;
+
+    QTableWidgetItem * itemFirst = ui->tableUsers->item(item->row(), 0);
+    if( !itemFirst)
+        return;
+
+    int id = CommonGUI::tableGetItemData(itemFirst).toInt();
+
+    SqlResult r = gpSql->queryFast( QString("UPDATE %1 SET \"name\" = ?, id_internal = ?, pin = ? WHERE id = ?").arg(ui->radioUsersWorkers->isChecked() ? "worker" : "\"user\""),
+                      Sql::ARGS4(name, ui->editUsersNumber->text(), ui->editUsersPass->text(), id), false );
+
+
+    if( r.isError())
+    {
+        CommonGUI::showError("Грешка при работа с базата данни! Моля, опитайте отново или потърсете помощ от Администратора!");
+        return;
+    }
+
+    CommonGUI::showInfo(QString("Служителят \"%1\"е изтрит успешно!").arg(name) );
     adminUsersFillTable();
 }

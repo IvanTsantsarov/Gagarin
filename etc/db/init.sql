@@ -60,6 +60,7 @@ CREATE TABLE "user"
   "name" character varying(200),
   "pass" character varying(200),
   id_user_type int,
+  is_deleted boolean,
   CONSTRAINT pkey_user PRIMARY KEY (id)
 );
 

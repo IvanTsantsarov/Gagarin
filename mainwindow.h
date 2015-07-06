@@ -58,6 +58,7 @@ class MainWindow : public QMainWindow
     bool adminQuerry(QString cmd, bool isNewRow = false);
     bool adminUsersCheckFields();
     bool adminUsersFillTable();
+    bool adminInitDB();
 
     void setStatusTimeMsg(QString msg);
 
@@ -151,6 +152,8 @@ private slots:
     void on_btnUsersEdit_clicked();
 
     void on_btnUsersNew_clicked();
+
+    void on_btnUsersDelete_clicked();
 
 private:
     Ui::MainWindow *ui;

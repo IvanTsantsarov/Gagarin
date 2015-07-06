@@ -41,9 +41,6 @@ MainWindow::MainWindow(QWidget *parent) :
 
     logout();
 
-
-
-
     if( !gpSql->openFromIniFile(Common::getSettingsPath()))
     {
         Common::printError(QString("Opening file %1").arg(Common::getSettingsPath()));
@@ -51,6 +48,8 @@ MainWindow::MainWindow(QWidget *parent) :
         close();
         return;
     }
+
+    // adminInitDB();
 
     login();
 
@@ -392,4 +391,5 @@ void MainWindow::on_tabMain_currentChanged(int )
         fillConfigTables();
     }
 }
+
 

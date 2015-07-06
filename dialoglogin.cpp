@@ -35,7 +35,7 @@ UserType DialogLogin::login(QString name, QString pass)
     // linux generator of md5 hash in terminal:
     //echo -n password | md5sum
     QString passHash = QString( QCryptographicHash::hash(pass.toUtf8(), QCryptographicHash::Md5).toHex() );
-    SqlResult r = gpSql->queryFast( "SELECT id_user_type FROM \"user\" WHERE name=? AND pass=?", Sql::ARGS2(name, passHash) );
+    SqlResult r = gpSql->queryFast( "SELECT id_user_type, is_deleted FROM \"user\" WHERE name=? AND pass=?", Sql::ARGS2(name, passHash) );
     if( r.isError() )
     {
         CommonGUI::showError("Възникна грешка при достъпа до базите данни. Моля опитайте отново или поискайте помощ от Администратора.");
@@ -45,6 +45,12 @@ UserType DialogLogin::login(QString name, QString pass)
     if( r.rowsCount() < 1)
     {
         CommonGUI::showError("Грешно име и/или парола!");
+        return uNobody;
+    }
+
+    if( r.byName("is_deleted").toBool() )
+    {
+        CommonGUI::showError("Този потребител е изтрит от базата данни!");
         return uNobody;
     }
 

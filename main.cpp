@@ -4,11 +4,14 @@
 
 #include "tools/sql.h"
 
-Sql gSql;
-Sql* gpSql = &gSql;
+
+Sql* gpSql = NULL;
 
 int main(int argc, char *argv[])
 {
+    Sql gSql;
+    gpSql = &gSql;
+
     QApplication a(argc, argv);
     MainWindow w;
     w.show();
