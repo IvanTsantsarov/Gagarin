@@ -114,7 +114,7 @@ public:
     static bool tableCreateColumns(QTableWidget *table, QStringList names);
     static bool tableCreateColumns(QTableWidget *table, QString names, QChar separator = '|');
 
-    static int comboFill(QComboBox *combo, QSqlQuery& q, int columnNames = 0, int columnData = -1);
+    static int comboFill(QComboBox *combo, QSqlQuery& q, int columnNames = 0, int columnData = -1, bool isClearCombo = true);
 
 
     static void showInfo(const QString infoString);

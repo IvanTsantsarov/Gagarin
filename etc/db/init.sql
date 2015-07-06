@@ -103,6 +103,7 @@ CREATE TABLE worker
   "name" character varying(100),
   pin character varying(4),
   machines integer[],
+  is_deleted  boolean,
   CONSTRAINT pkey_worker PRIMARY KEY (id)
 );
 

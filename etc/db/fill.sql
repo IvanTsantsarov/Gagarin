@@ -132,10 +132,10 @@ INSERT INTO machine("type", "name", ip, id_printer) VALUES('2','BOBST 102','192.
 INSERT INTO machine("type", "name", ip, id_printer) VALUES('2','BOBST 130','192.168.0.105', '1');
 
 /****************************************** WORKERS ******************************************/
-INSERT INTO worker(id_internal, "name", pin, machines ) VALUES('2891','Владимир Иванов','0000', '{0, 1}');
-INSERT INTO worker(id_internal, "name", pin, machines ) VALUES('1025','Николай Герасимов','0000',  '{0, 1}');
-INSERT INTO worker(id_internal, "name", pin, machines ) VALUES('1990','Станимир Пеев','0000',  '{0, 1}');
-INSERT INTO worker(id_internal, "name", pin, machines ) VALUES('320','Мариян Велев','0000',  '{0, 1}');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('2891','Владимир Иванов','0000', '{0, 1}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('1025','Николай Герасимов','0000',  '{0, 1}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('1990','Станимир Пеев','0000',  '{0, 1}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('320','Мариян Велев','0000',  '{0, 1}', 'false');
 
 /****************************************** REASONS FOR INTERRUPT ******************************************/
 INSERT INTO reason( id_machine, "desc" ) VALUES('1','ЛИПСА НА РЕЗЕРВЕН ВАЛЯК');

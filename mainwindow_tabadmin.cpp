@@ -47,6 +47,13 @@ void MainWindow::tabAdmin_init()
     ui->editAdminSoftwareDate->setReadOnly(true);
 
     adminUpdateSoftwareUpdated();
+
+
+    // fill users combo
+    SqlResult rUsers = gpSql->queryFast("SELECT \"name\", id FROM user_type ORDER BY id");
+    CommonGUI::comboFill( ui->comboUsersType, rUsers.getQuery(), 0, -1, false );
+
+    ui->widgetUsersEdit->setEnabled(false);
 }
 
 void MainWindow::on_btnDBInit_clicked()
@@ -152,6 +159,8 @@ bool MainWindow::adminQuerry(QString cmd, bool isNewRow)
 
     return true;
 }
+
+
 
 void MainWindow::on_listAdminTablesNames_currentTextChanged(const QString &currentText)
 {
@@ -438,4 +447,203 @@ void MainWindow::on_comboAdminSoftware_currentIndexChanged(int index)
 void MainWindow::on_comboAdminSoftwareOS_currentIndexChanged(int index)
 {
     adminUpdateSoftwareUpdated();
+}
+
+bool MainWindow::adminUsersFillTable()
+{
+    bool isWorkers = ui->radioUsersWorkers->isChecked();
+    if( !isWorkers && !ui->radioUsersUsers->isChecked())
+        return false;
+
+    ui->comboUsersType->setVisible(!isWorkers);
+    ui->labelUserType->setVisible(!isWorkers);
+    ui->labelUsersNumber->setVisible(isWorkers);
+    ui->editUsersNumber->setVisible(isWorkers);
+
+    if(isWorkers)
+    {
+        // workers
+        CommonGUI::tableCreateColumns(ui->tableUsers, "Име|Номер");
+
+        ui->labelUsersPass->setText("ПИН код:");
+        ui->editUsersPass->setMaxLength(4);
+        ui->editUsersPass->setInputMask("9999");
+
+        QList<bool> verticalHeaderMarks;
+        SqlResult r = gpSql->queryFast("SELECT id, \"name\", id_internal, is_deleted FROM worker");
+        do{
+           verticalHeaderMarks.append(r.byName("is_deleted").toBool());
+        }while(r.next());
+
+        r.first();
+        CommonGUI::tableFill(ui->tableUsers, r.getQuery(), 1, &verticalHeaderMarks);
+    }else
+    {
+        // administration
+        ui->labelUsersPass->setText("Парола:");
+        ui->editUsersPass->setInputMask("");
+        ui->editUsersPass->setMaxLength(20);
+
+        CommonGUI::tableCreateColumns(ui->tableUsers, "Име|Тип");
+        SqlResult r = gpSql->queryFast("SELECT u.id, u.name, ut.name FROM \"user\" AS u LEFT JOIN user_type AS ut ON u.id_user_type = ut.id");
+        CommonGUI::tableFill(ui->tableUsers, r.getQuery(), 1);
+    }
+
+    return true;
+}
+
+
+void MainWindow::on_radioUsersWorkers_toggled(bool )
+{
+    adminUsersFillTable();
+}
+
+void MainWindow::on_tableUsers_currentCellChanged(int currentRow, int currentColumn, int previousRow, int previousColumn)
+{
+    // workers
+    QTableWidgetItem * item = ui->tableUsers->item(currentRow, currentColumn);
+    QTableWidgetItem * itemFirst = ui->tableUsers->item(currentRow, 0);
+
+
+    if( !item || !itemFirst)
+    {
+        ui->widgetUsersEdit->setEnabled(false);
+        return;
+    }
+
+    ui->widgetUsersEdit->setEnabled(true);
+
+    int id = CommonGUI::tableGetItemData(itemFirst).toInt();
+
+    if( ui->radioUsersWorkers->isChecked())
+    {
+        // workers
+        SqlResult r = gpSql->queryFast("SELECT \"name\", id_internal, pin FROM worker WHERE id = ?", Sql::ARGS1(id));
+        ui->editUsersName->setText(r.byName("name").toString());
+        ui->editUsersNumber->setText(r.byName("id_internal").toString());
+        ui->editUsersPass->setText(r.byName("pin").toString());
+    }
+    else if( ui->radioUsersUsers->isChecked())
+    {
+        // administration
+        SqlResult r = gpSql->queryFast("SELECT \"name\", id_user_type FROM \"user\" WHERE id = ?", Sql::ARGS1(id));
+        ui->comboUsersType->setCurrentIndex(r.byName("id_user_type").toInt() - 1);
+        ui->editUsersName->setText(r.byName("name").toString());
+        ui->editUsersPass->setText("");
+    }else
+        ui->widgetUsersEdit->setEnabled(false);
+}
+
+bool MainWindow::adminUsersCheckFields()
+{
+    bool isWorkers = ui->radioUsersWorkers->isChecked();
+    if( !isWorkers && !ui->radioUsersUsers->isChecked())
+        return false;
+
+    if( ui->editUsersName->text().isEmpty())
+    {
+        CommonGUI::showError("Името е празно!");
+        ui->editUsersName->setFocus();
+        return false;
+    }
+
+    if( ui->editUsersPass->text().isEmpty())
+    {
+        CommonGUI::showError(isWorkers ? "ПИН кода е празен!" : "Паролата е празна!");
+        ui->editUsersPass->setFocus();
+        return false;
+    }
+
+    if( ui->editUsersPass->text().length() < 4 )
+    {
+        CommonGUI::showError( isWorkers ? "ПИН кода е по-малък от 4 символа!" : "Паролата е по-малка от 4 символа!");
+        ui->editUsersPass->setFocus();
+        return false;
+    }
+
+    if( isWorkers)
+    {
+        // workers
+        if( ui->editUsersNumber->text().isEmpty())
+        {
+            CommonGUI::showError("Номера на служителя е празен!");
+            ui->editUsersNumber->setFocus();
+            return false;
+        }
+    }else
+    {
+        // administration
+    }
+
+    return true;
+}
+
+void MainWindow::on_btnUsersEdit_clicked()
+{
+    if( !adminUsersCheckFields() )
+        return;
+
+    QTableWidgetItem * item = ui->tableUsers->currentItem();
+
+    if( !item)
+        return;
+
+    QTableWidgetItem * itemFirst = ui->tableUsers->item(item->row(), 0);
+    if( !itemFirst)
+        return;
+
+    int id = CommonGUI::tableGetItemData(itemFirst).toInt();
+
+    SqlResult r;
+
+    if(ui->radioUsersWorkers->isChecked())
+    {
+        // workers
+        r = gpSql->queryFast( QString("UPDATE worker SET \"name\" = ?, id_internal = ?, pin = ? WHERE id = ?"),
+                          Sql::ARGS4(ui->editUsersName->text(), ui->editUsersNumber->text(), ui->editUsersPass->text(), id), false );
+
+    }else
+    {
+        // adminstration
+        r = gpSql->queryFast( QString("UPDATE user SET \"name\" = ?, pass = ?, id_user_type = ? WHERE id = ?"),
+                          Sql::ARGS4(ui->editUsersName->text(), ui->editUsersPass->text(), ui->comboUsersType->currentIndex() + 1, id), false );
+    }
+
+    if( r.isError())
+    {
+        CommonGUI::showError("Грешка при работа с базата данни! Моля, опитайте отново или потърсете помощ от Администратора!");
+        return;
+    }
+
+    CommonGUI::showInfo("Служителят е редактиран успешно!");
+    adminUsersFillTable();
+}
+
+void MainWindow::on_btnUsersNew_clicked()
+{
+    if( !adminUsersCheckFields() )
+        return;
+
+    SqlResult r;
+
+    if(ui->radioUsersWorkers->isChecked())
+    {
+        // workers
+        r = gpSql->queryFast( QString("INSERT INTO worker(\"name\", id_internal, pin) VALUES (?, ?, ?)"),
+                          Sql::ARGS3(ui->editUsersName->text(), ui->editUsersNumber->text(), ui->editUsersPass->text()), false );
+    }else
+    {
+        // adminstration
+        r = gpSql->queryFast( QString("INSERT INTO user(\"name\", pass, id_user_type) VALUES(?, ?, ?)"),
+                          Sql::ARGS3(ui->editUsersName->text(), ui->editUsersPass->text(), ui->comboUsersType->currentIndex() + 1), false );
+    }
+
+    if( r.isError())
+    {
+        CommonGUI::showError("Грешка при работа с базата данни! Моля, опитайте отново или потърсете помощ от Администратора!");
+        return;
+    }
+
+    CommonGUI::showInfo("Служителят е добавен успешно!");
+    adminUsersFillTable();
 }

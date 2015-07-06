@@ -14,7 +14,7 @@
    <string>Гагарин Админ</string>
   </property>
   <property name="windowIcon">
-   <iconset>
+   <iconset resource="resource.qrc">
     <normaloff>:/etc/images/icon.png</normaloff>:/etc/images/icon.png</iconset>
   </property>
   <widget class="QWidget" name="centralWidget">
@@ -24,7 +24,7 @@
       <item>
        <widget class="QTabWidget" name="tabMain">
         <property name="currentIndex">
-         <number>2</number>
+         <number>1</number>
         </property>
         <widget class="QWidget" name="tabNobody">
          <attribute name="title">
@@ -41,7 +41,7 @@
             <item>
              <widget class="QTabWidget" name="tabWidget_4">
               <property name="currentIndex">
-               <number>3</number>
+               <number>2</number>
               </property>
               <widget class="QWidget" name="tabDB">
                <attribute name="title">
@@ -213,6 +213,19 @@
                </attribute>
                <layout class="QHBoxLayout" name="horizontalLayout_10">
                 <item>
+                 <spacer name="horizontalSpacer_7">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>40</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+                <item>
                  <layout class="QHBoxLayout" name="horizontalLayout_9">
                   <item>
                    <layout class="QVBoxLayout" name="verticalLayout_11">
@@ -224,12 +237,13 @@
                      </widget>
                     </item>
                     <item>
-                     <widget class="QTableWidget" name="tableWidget_2">
-                      <column>
-                       <property name="text">
-                        <string>Име</string>
-                       </property>
-                      </column>
+                     <widget class="QTableWidget" name="tableUsers">
+                      <property name="selectionMode">
+                       <enum>QAbstractItemView::SingleSelection</enum>
+                      </property>
+                      <property name="selectionBehavior">
+                       <enum>QAbstractItemView::SelectRows</enum>
+                      </property>
                      </widget>
                     </item>
                    </layout>
@@ -237,74 +251,130 @@
                   <item>
                    <layout class="QVBoxLayout" name="verticalLayout_12">
                     <item>
-                     <widget class="QLabel" name="label_16">
-                      <property name="text">
-                       <string>Тип:</string>
+                     <widget class="QGroupBox" name="groupBox_2">
+                      <property name="title">
+                       <string>Служители</string>
                       </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_17">
+                       <item>
+                        <widget class="QRadioButton" name="radioUsersWorkers">
+                         <property name="text">
+                          <string>Таблети</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QRadioButton" name="radioUsersUsers">
+                         <property name="text">
+                          <string>Администрация</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
                      </widget>
                     </item>
                     <item>
-                     <widget class="QComboBox" name="comboBox"/>
-                    </item>
-                    <item>
-                     <widget class="QLabel" name="label_14">
-                      <property name="text">
-                       <string>Име:</string>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <widget class="QLineEdit" name="lineEdit">
-                      <property name="sizePolicy">
-                       <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                        <horstretch>0</horstretch>
-                        <verstretch>0</verstretch>
-                       </sizepolicy>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <widget class="QLabel" name="label_15">
-                      <property name="text">
-                       <string>Парола:</string>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <widget class="QLineEdit" name="lineEdit_2">
-                      <property name="sizePolicy">
-                       <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                        <horstretch>0</horstretch>
-                        <verstretch>0</verstretch>
-                       </sizepolicy>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <widget class="QPushButton" name="pushButton">
-                      <property name="text">
-                       <string>Създай нов</string>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <spacer name="verticalSpacer_2">
-                      <property name="orientation">
-                       <enum>Qt::Vertical</enum>
-                      </property>
-                      <property name="sizeHint" stdset="0">
+                     <widget class="QWidget" name="widgetUsersEdit" native="true">
+                      <property name="minimumSize">
                        <size>
-                        <width>20</width>
-                        <height>40</height>
+                        <width>0</width>
+                        <height>100</height>
                        </size>
                       </property>
-                     </spacer>
-                    </item>
-                    <item>
-                     <widget class="QPushButton" name="pushButton_2">
-                      <property name="text">
-                       <string>Изтрий селектирания</string>
-                      </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_18">
+                       <item>
+                        <layout class="QVBoxLayout" name="verticalLayout_16">
+                         <item>
+                          <widget class="QLabel" name="labelUserType">
+                           <property name="text">
+                            <string>Тип:</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QComboBox" name="comboUsersType"/>
+                         </item>
+                         <item>
+                          <widget class="QLabel" name="label_14">
+                           <property name="text">
+                            <string>Име:</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QLineEdit" name="editUsersName">
+                           <property name="sizePolicy">
+                            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                             <horstretch>0</horstretch>
+                             <verstretch>0</verstretch>
+                            </sizepolicy>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QLabel" name="labelUsersNumber">
+                           <property name="text">
+                            <string>Номер:</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QLineEdit" name="editUsersNumber"/>
+                         </item>
+                         <item>
+                          <widget class="QLabel" name="labelUsersPass">
+                           <property name="text">
+                            <string>Парола:</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QLineEdit" name="editUsersPass">
+                           <property name="sizePolicy">
+                            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                             <horstretch>0</horstretch>
+                             <verstretch>0</verstretch>
+                            </sizepolicy>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="btnUsersEdit">
+                           <property name="text">
+                            <string>Редактирай избрания</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="btnUsersNew">
+                           <property name="text">
+                            <string>Създай нов</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <spacer name="verticalSpacer_2">
+                           <property name="orientation">
+                            <enum>Qt::Vertical</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>20</width>
+                             <height>40</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="btnUsersDelete">
+                           <property name="text">
+                            <string>Изтрий селектирания</string>
+                           </property>
+                          </widget>
+                         </item>
+                        </layout>
+                       </item>
+                      </layout>
                      </widget>
                     </item>
                    </layout>
@@ -947,16 +1017,16 @@
  </widget>
  <layoutdefault spacing="6" margin="11"/>
  <tabstops>
-  <tabstop>tabMain</tabstop>
-  <tabstop>comboMachine</tabstop>
-  <tabstop>checkFilterDate</tabstop>
-  <tabstop>dateFilterFrom</tabstop>
-  <tabstop>dateFilterTo</tabstop>
-  <tabstop>btnImportCSV</tabstop>
-  <tabstop>btnPrint</tabstop>
-  <tabstop>tableTasks</tabstop>
-  <tabstop>date</tabstop>
-  <tabstop>editClient</tabstop>
+  <tabstop>tableUsers</tabstop>
+  <tabstop>radioUsersWorkers</tabstop>
+  <tabstop>radioUsersUsers</tabstop>
+  <tabstop>comboUsersType</tabstop>
+  <tabstop>editUsersName</tabstop>
+  <tabstop>editUsersNumber</tabstop>
+  <tabstop>editUsersPass</tabstop>
+  <tabstop>btnUsersEdit</tabstop>
+  <tabstop>btnUsersNew</tabstop>
+  <tabstop>btnUsersDelete</tabstop>
   <tabstop>editProduct</tabstop>
   <tabstop>editMaterial</tabstop>
   <tabstop>spinQuantity</tabstop>
@@ -968,19 +1038,43 @@
   <tabstop>btnTastDelete</tabstop>
   <tabstop>btnTaskEdit</tabstop>
   <tabstop>btnTaskAdd</tabstop>
-  <tabstop>comboBox</tabstop>
   <tabstop>btnSettingsSave</tabstop>
-  <tabstop>lineEdit_2</tabstop>
-  <tabstop>pushButton</tabstop>
-  <tabstop>tableWidget_2</tabstop>
-  <tabstop>lineEdit</tabstop>
+  <tabstop>tabMain</tabstop>
   <tabstop>editSettings</tabstop>
   <tabstop>tableAdminQuerryDB</tabstop>
-  <tabstop>pushButton_2</tabstop>
   <tabstop>editAdminQuerryDB</tabstop>
   <tabstop>btnDBExec</tabstop>
   <tabstop>btnSettingsLoad</tabstop>
+  <tabstop>tabWidget_4</tabstop>
+  <tabstop>listAdminTablesNames</tabstop>
+  <tabstop>btnDBInit</tabstop>
+  <tabstop>btnAdminSaveTable</tabstop>
+  <tabstop>btnAdminDeleteRow</tabstop>
+  <tabstop>btnSettingsInit</tabstop>
+  <tabstop>dateFilterFrom</tabstop>
+  <tabstop>dateFilterTo</tabstop>
+  <tabstop>btnPrint</tabstop>
+  <tabstop>date</tabstop>
+  <tabstop>editClient</tabstop>
+  <tabstop>comboAdminSoftware</tabstop>
+  <tabstop>comboAdminSoftwareOS</tabstop>
+  <tabstop>editAdminSoftwareUpdate</tabstop>
+  <tabstop>btnAdminUpdateSoftware</tabstop>
+  <tabstop>btnSetSameDate</tabstop>
+  <tabstop>dateExped</tabstop>
+  <tabstop>editPrevOp</tabstop>
+  <tabstop>editNextOp</tabstop>
+  <tabstop>comboProductType</tabstop>
+  <tabstop>comboPackageType</tabstop>
+  <tabstop>editNote</tabstop>
+  <tabstop>listImages</tabstop>
+  <tabstop>tableTasks</tabstop>
+  <tabstop>comboMachine</tabstop>
+  <tabstop>checkFilterDate</tabstop>
+  <tabstop>btnImportCSV</tabstop>
  </tabstops>
- <resources/>
+ <resources>
+  <include location="resource.qrc"/>
+ </resources>
  <connections/>
 </ui>

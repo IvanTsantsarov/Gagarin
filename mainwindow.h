@@ -56,8 +56,11 @@ class MainWindow : public QMainWindow
     void tabConfig_init();
 
     bool adminQuerry(QString cmd, bool isNewRow = false);
+    bool adminUsersCheckFields();
+    bool adminUsersFillTable();
 
     void setStatusTimeMsg(QString msg);
+
 public:
     explicit MainWindow(QWidget *parent = 0);
     ~MainWindow();
@@ -140,6 +143,14 @@ private slots:
     void on_comboAdminSoftware_currentIndexChanged(int index);
 
     void on_comboAdminSoftwareOS_currentIndexChanged(int index);
+
+    void on_radioUsersWorkers_toggled(bool);
+
+    void on_tableUsers_currentCellChanged(int currentRow, int currentColumn, int previousRow, int previousColumn);
+
+    void on_btnUsersEdit_clicked();
+
+    void on_btnUsersNew_clicked();
 
 private:
     Ui::MainWindow *ui;

@@ -128,12 +128,14 @@ bool CommonGUI::tableCreateColumns(QTableWidget *table, QString names, QChar sep
     return  CommonGUI::tableCreateColumns(table, names.split(separator));
 }
 
-int CommonGUI::comboFill(QComboBox *combo, QSqlQuery &q, int columnNames, int columnData)
+int CommonGUI::comboFill(QComboBox *combo, QSqlQuery &q, int columnNames, int columnData, bool isClearCombo)
 {
     if( !combo)
         return -1;
 
-    combo->clear();
+    if( isClearCombo )
+        combo->clear();
+
     if( q.size() < 1)
         return 0;
     do
