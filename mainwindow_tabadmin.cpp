@@ -57,7 +57,9 @@ void MainWindow::tabAdmin_init()
     // fill machines table
     SqlResult rMachines = gpSql->queryFast("SELECT id, \"name\"  FROM machine ORDER BY id");
     CommonGUI::tableFill( ui->tableUsersMachines, rMachines.getQuery(), 1);
+    rMachines.getQuery().finish();
 
+    adminMachinesUpdateTableIP();
 
     ui->widgetUsersEdit->setEnabled(false);
 }
@@ -521,7 +523,6 @@ QString MainWindow::adminUsersTableMachines()
     return QString("{%1}").arg(inside);
 }
 
-
 void MainWindow::on_radioUsersWorkers_toggled(bool )
 {
     adminUsersFillTable();
@@ -752,4 +753,76 @@ void MainWindow::on_btnUsersDelete_clicked()
 
     CommonGUI::showInfo(QString("Служителят \"%1\"е изтрит успешно!").arg(name) );
     adminUsersFillTable();
+}
+
+
+
+void MainWindow::on_tableMachinesMachines_itemSelectionChanged()
+{
+    QTableWidgetItem * item = ui->tableMachinesMachines->currentItem();
+    if( !item)
+        return;
+
+    ui->widgetMachines->setEnabled(true);
+
+    int id = CommonGUI::tableGetItemData(item).toInt();
+
+    SqlResult rMachines = gpSql->queryFast("SELECT id, \"name\", ip  FROM machine WHERE id = ?", Sql::ARGS1(id));
+    ui->labelMachinesSelected->setText( rMachines.byName("name").toString() );
+    ui->editMachinesIP->setText( rMachines.byName("ip").toString() );
+}
+
+void MainWindow::on_btnMachinesEdit_clicked()
+{
+    QTableWidgetItem * item = ui->tableMachinesMachines->currentItem();
+    if( !item)
+        return;
+
+    int id = CommonGUI::tableGetItemData(item).toInt();
+    QString name = ui->labelMachinesSelected->text();
+    QString newIP = ui->editMachinesIP->text();
+    QStringList nums = newIP.split('.');
+
+    bool isOkIP = true;
+    for( int i = 0; i < 4; i++ )
+    {
+        if( QVariant(nums[i]).toInt() > 255 )
+        {
+            nums[i] = "255";
+            isOkIP = false;
+        }
+    }
+
+    if( !isOkIP)
+    {
+        newIP = QString("%1.%2.%3.%4").arg(nums[0]).arg(nums[1]).arg(nums[2]).arg(nums[3]);
+        ui->editMachinesIP->setText(newIP);
+    }
+
+    if( !CommonGUI::showQuestion(QString("Смяна на IP на таблет за машина \"%1\" на \"%2\"?").arg(name).arg(newIP)) )
+        return;
+
+
+    SqlResult r = gpSql->queryFast( "UPDATE machine SET ip = ? WHERE id = ?", Sql::ARGS2(newIP, id), false);
+
+    if( r.isError())
+    {
+        CommonGUI::showError("Грешка при работа с базата данни! Моля, опитайте отново или потърсете помощ от Администратора!");
+        return;
+    }
+
+    CommonGUI::showInfo(QString("IP na таблет на машина \"%1\"е сменен на %2!").arg(name).arg(newIP) );
+    adminMachinesUpdateTableIP();
+}
+
+void MainWindow::adminMachinesUpdateTableIP()
+{
+    SqlResult rMachines = gpSql->queryFast("SELECT id, \"name\", ip  FROM machine ORDER BY id");
+    if( rMachines.isError() )
+    {
+        CommonGUI::showError("Mamka mu");
+    }
+    CommonGUI::tableFill( ui->tableMachinesMachines, rMachines.getQuery(), 1);
+    CommonGUI::tableAdjustColumns(ui->tableUsersMachines);
+    ui->widgetMachines->setEnabled(false);
 }

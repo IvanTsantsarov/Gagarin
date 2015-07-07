@@ -61,6 +61,8 @@ class MainWindow : public QMainWindow
     bool adminInitDB();
     QString adminUsersTableMachines();
 
+    void adminMachinesUpdateTableIP();
+
     void setStatusTimeMsg(QString msg);
 
 public:
@@ -155,6 +157,10 @@ private slots:
     void on_btnUsersNew_clicked();
 
     void on_btnUsersDelete_clicked();
+
+    void on_tableMachinesMachines_itemSelectionChanged();
+
+    void on_btnMachinesEdit_clicked();
 
 private:
     Ui::MainWindow *ui;
