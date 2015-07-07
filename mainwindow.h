@@ -56,7 +56,7 @@ class MainWindow : public QMainWindow
     void tabConfig_init();
 
     bool adminQuerry(QString cmd, bool isNewRow = false);
-    bool adminUsersCheckFields();
+    bool adminUsersCheckFields(bool isPasswordRequired);
     bool adminUsersFillTable();
     bool adminInitDB();
     QString adminUsersTableMachines();

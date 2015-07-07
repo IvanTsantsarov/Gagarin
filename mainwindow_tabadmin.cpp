@@ -572,7 +572,7 @@ void MainWindow::on_tableUsers_currentCellChanged(int currentRow, int currentCol
         ui->widgetUsersEdit->setEnabled(false);
 }
 
-bool MainWindow::adminUsersCheckFields()
+bool MainWindow::adminUsersCheckFields(bool isPasswordRequired)
 {
     bool isWorkers = ui->radioUsersWorkers->isChecked();
     if( !isWorkers && !ui->radioUsersUsers->isChecked())
@@ -585,22 +585,23 @@ bool MainWindow::adminUsersCheckFields()
         return false;
     }
 
-    if( ui->editUsersPass->text().isEmpty())
-    {
-        CommonGUI::showError(isWorkers ? "ПИН кода е празен!" : "Паролата е празна!");
-        ui->editUsersPass->setFocus();
-        return false;
-    }
-
-    if( ui->editUsersPass->text().length() < 4 )
-    {
-        CommonGUI::showError( isWorkers ? "ПИН кода е по-малък от 4 символа!" : "Паролата е по-малка от 4 символа!");
-        ui->editUsersPass->setFocus();
-        return false;
-    }
 
     if( isWorkers)
     {
+        if( ui->editUsersPass->text().isEmpty())
+        {
+            CommonGUI::showError("ПИН кода е празен!");
+            ui->editUsersPass->setFocus();
+            return false;
+        }
+
+        if( ui->editUsersPass->text().length() < 4 )
+        {
+            CommonGUI::showError( "ПИН кода е по-малък от 4 символа!");
+            ui->editUsersPass->setFocus();
+            return false;
+        }
+
         // workers
         if( ui->editUsersNumber->text().isEmpty())
         {
@@ -611,6 +612,23 @@ bool MainWindow::adminUsersCheckFields()
     }else
     {
         // administration
+        if( isPasswordRequired)
+        {
+
+            if( ui->editUsersPass->text().isEmpty())
+            {
+                CommonGUI::showError("Паролата е празна!");
+                ui->editUsersPass->setFocus();
+                return false;
+            }
+
+            if( ui->editUsersPass->text().length() < 4 )
+            {
+                CommonGUI::showError( "Паролата е по-малка от 4 символа!");
+                ui->editUsersPass->setFocus();
+                return false;
+            }
+        }
     }
 
     return true;
@@ -618,7 +636,7 @@ bool MainWindow::adminUsersCheckFields()
 
 void MainWindow::on_btnUsersEdit_clicked()
 {
-    if( !adminUsersCheckFields() )
+    if( !adminUsersCheckFields(false) )
         return;
 
     QTableWidgetItem * item = ui->tableUsers->currentItem();
@@ -648,9 +666,16 @@ void MainWindow::on_btnUsersEdit_clicked()
     {
         // adminstration
         QString pass = ui->editUsersPass->text();
-        QString passHash = QString( QCryptographicHash::hash(pass.toUtf8(), QCryptographicHash::Md5).toHex() );
-        r = gpSql->queryFast( QString("UPDATE \"user\" SET \"name\" = ?, pass = ?, id_user_type = ? WHERE id = ?"),
-                          Sql::ARGS4(ui->editUsersName->text(), passHash, ui->comboUsersType->currentIndex() + 1, id), false );
+        if( pass.isEmpty())
+        {
+            r = gpSql->queryFast( QString("UPDATE \"user\" SET \"name\" = ?, id_user_type = ? WHERE id = ?"),
+                              Sql::ARGS3(ui->editUsersName->text(), ui->comboUsersType->currentIndex() + 1, id), false );
+        }else
+        {
+            QString passHash = QString( QCryptographicHash::hash(pass.toUtf8(), QCryptographicHash::Md5).toHex() );
+            r = gpSql->queryFast( QString("UPDATE \"user\" SET \"name\" = ?, pass = ?, id_user_type = ? WHERE id = ?"),
+                              Sql::ARGS4(ui->editUsersName->text(), passHash, ui->comboUsersType->currentIndex() + 1, id), false );
+        }
     }
 
     if( r.isError())
@@ -665,7 +690,7 @@ void MainWindow::on_btnUsersEdit_clicked()
 
 void MainWindow::on_btnUsersNew_clicked()
 {
-    if( !adminUsersCheckFields() )
+    if( !adminUsersCheckFields(true) )
         return;
 
     if( !CommonGUI::showQuestion(QString("Създаване на потребител?\nИме:%1").arg(ui->editUsersName->text())) )
