@@ -59,6 +59,7 @@ class MainWindow : public QMainWindow
     bool adminUsersCheckFields();
     bool adminUsersFillTable();
     bool adminInitDB();
+    QString adminUsersTableMachines();
 
     void setStatusTimeMsg(QString msg);
 

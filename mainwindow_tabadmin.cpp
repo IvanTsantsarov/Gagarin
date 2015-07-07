@@ -54,6 +54,11 @@ void MainWindow::tabAdmin_init()
     SqlResult rUsers = gpSql->queryFast("SELECT \"name\", id FROM user_type ORDER BY id");
     CommonGUI::comboFill( ui->comboUsersType, rUsers.getQuery(), 0, -1, false );
 
+    // fill machines table
+    SqlResult rMachines = gpSql->queryFast("SELECT id, \"name\"  FROM machine ORDER BY id");
+    CommonGUI::tableFill( ui->tableUsersMachines, rMachines.getQuery(), 1);
+
+
     ui->widgetUsersEdit->setEnabled(false);
 }
 
@@ -447,6 +452,7 @@ bool MainWindow::adminUsersFillTable()
     ui->labelUserType->setVisible(!isWorkers);
     ui->labelUsersNumber->setVisible(isWorkers);
     ui->editUsersNumber->setVisible(isWorkers);
+    ui->tableUsersMachines->setEnabled(isWorkers);
 
     if(isWorkers)
     {
@@ -460,6 +466,7 @@ bool MainWindow::adminUsersFillTable()
         SqlResult r = gpSql->queryFast("SELECT id, \"name\", id_internal FROM worker WHERE is_deleted = 'false' ORDER BY \"name\" ");
 
         CommonGUI::tableFill(ui->tableUsers, r.getQuery(), 1);
+        CommonGUI::tableAdjustColumns(ui->tableUsersMachines);
     }else
     {
         // administration
@@ -470,7 +477,11 @@ bool MainWindow::adminUsersFillTable()
         CommonGUI::tableCreateColumns(ui->tableUsers, "Име|Тип");
         SqlResult r = gpSql->queryFast("SELECT u.id, u.name, ut.name, is_deleted FROM \"user\" AS u LEFT JOIN user_type AS ut ON u.id_user_type = ut.id WHERE is_deleted = 'false' ORDER BY u.name");
         CommonGUI::tableFill(ui->tableUsers, r.getQuery(), 1);
+
+        ui->tableUsersMachines->clearSelection();
     }
+
+    CommonGUI::tableAdjustColumns(ui->tableUsers);
 
     return true;
 }
@@ -490,7 +501,24 @@ bool MainWindow::adminInitDB()
         isOk = false;
     }
 
-    return false;
+    return isOk;
+}
+
+
+QString MainWindow::adminUsersTableMachines()
+{
+    QList<QTableWidgetItem*> items = ui->tableUsersMachines->selectedItems();
+    QString inside;
+
+    bool isFirst = true;
+    foreach( QTableWidgetItem* item, items)
+    {
+        if( isFirst ) isFirst = false;
+        else inside.append(',');
+        inside.append( CommonGUI::tableGetItemData(item).toString() );
+    }
+
+    return QString("{%1}").arg(inside);
 }
 
 
@@ -519,10 +547,19 @@ void MainWindow::on_tableUsers_currentCellChanged(int currentRow, int currentCol
     if( ui->radioUsersWorkers->isChecked())
     {
         // workers
-        SqlResult r = gpSql->queryFast("SELECT \"name\", id_internal, pin FROM worker WHERE id = ?", Sql::ARGS1(id));
+        SqlResult r = gpSql->queryFast("SELECT \"name\", id_internal, pin, machines FROM worker WHERE id = ?", Sql::ARGS1(id));
         ui->editUsersName->setText(r.byName("name").toString());
         ui->editUsersNumber->setText(r.byName("id_internal").toString());
         ui->editUsersPass->setText(r.byName("pin").toString());
+
+        ui->tableUsersMachines->clearSelection();
+        QStringList machines = r.byName("machines").toString().replace("{","" ).replace("}","" ).split(',');
+        foreach( QString machineStr, machines)
+        {
+            int machineId = QVariant(machineStr).toInt();
+            ui->tableUsersMachines->selectRow(machineId - 1);
+        }
+
     }
     else if( ui->radioUsersUsers->isChecked())
     {
@@ -603,8 +640,9 @@ void MainWindow::on_btnUsersEdit_clicked()
     if(ui->radioUsersWorkers->isChecked())
     {
         // workers
-        r = gpSql->queryFast( QString("UPDATE worker SET \"name\" = ?, id_internal = ?, pin = ? WHERE id = ?"),
-                          Sql::ARGS4(ui->editUsersName->text(), ui->editUsersNumber->text(), ui->editUsersPass->text(), id), false );
+        QString machines = adminUsersTableMachines();
+        r = gpSql->queryFast( QString("UPDATE worker SET \"name\" = ?, id_internal = ?, pin = ?, machines = ? WHERE id = ?"),
+                          Sql::ARGS5(ui->editUsersName->text(), ui->editUsersNumber->text(), ui->editUsersPass->text(), machines, id), false );
 
     }else
     {
@@ -638,8 +676,9 @@ void MainWindow::on_btnUsersNew_clicked()
     if(ui->radioUsersWorkers->isChecked())
     {
         // workers
-        r = gpSql->queryFast( QString("INSERT INTO worker(\"name\", id_internal, pin, is_deleted) VALUES (?, ?, ?, 'false')"),
-                          Sql::ARGS3(ui->editUsersName->text(), ui->editUsersNumber->text(), ui->editUsersPass->text()), false );
+        QString machines = adminUsersTableMachines();
+        r = gpSql->queryFast( QString("INSERT INTO worker(\"name\", id_internal, pin, machines, is_deleted) VALUES (?, ?, ?, ?, 'false')"),
+                          Sql::ARGS4(ui->editUsersName->text(), ui->editUsersNumber->text(), ui->editUsersPass->text(), machines), false );
     }else
     {
         // adminstration

@@ -282,8 +282,17 @@
                        </size>
                       </property>
                       <layout class="QVBoxLayout" name="verticalLayout_18">
+                       <property name="spacing">
+                        <number>3</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>9</number>
+                       </property>
                        <item>
                         <layout class="QVBoxLayout" name="verticalLayout_16">
+                         <property name="spacing">
+                          <number>1</number>
+                         </property>
                          <item>
                           <widget class="QLabel" name="labelUserType">
                            <property name="text">
@@ -339,17 +348,24 @@
                           </widget>
                          </item>
                          <item>
-                          <widget class="QPushButton" name="btnUsersEdit">
-                           <property name="text">
-                            <string>Редактирай избрания</string>
+                          <widget class="QTableWidget" name="tableUsersMachines">
+                           <property name="sizePolicy">
+                            <sizepolicy hsizetype="Fixed" vsizetype="Expanding">
+                             <horstretch>0</horstretch>
+                             <verstretch>0</verstretch>
+                            </sizepolicy>
                            </property>
-                          </widget>
-                         </item>
-                         <item>
-                          <widget class="QPushButton" name="btnUsersNew">
-                           <property name="text">
-                            <string>Създай нов</string>
+                           <property name="selectionMode">
+                            <enum>QAbstractItemView::MultiSelection</enum>
                            </property>
+                           <property name="selectionBehavior">
+                            <enum>QAbstractItemView::SelectRows</enum>
+                           </property>
+                           <column>
+                            <property name="text">
+                             <string>Машини</string>
+                            </property>
+                           </column>
                           </widget>
                          </item>
                          <item>
@@ -364,6 +380,20 @@
                             </size>
                            </property>
                           </spacer>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="btnUsersEdit">
+                           <property name="text">
+                            <string>Редактирай избрания</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="btnUsersNew">
+                           <property name="text">
+                            <string>Създай нов</string>
+                           </property>
+                          </widget>
                          </item>
                          <item>
                           <widget class="QPushButton" name="btnUsersDelete">
@@ -1024,8 +1054,6 @@
   <tabstop>editUsersName</tabstop>
   <tabstop>editUsersNumber</tabstop>
   <tabstop>editUsersPass</tabstop>
-  <tabstop>btnUsersEdit</tabstop>
-  <tabstop>btnUsersNew</tabstop>
   <tabstop>btnUsersDelete</tabstop>
   <tabstop>editProduct</tabstop>
   <tabstop>editMaterial</tabstop>
