@@ -47,6 +47,8 @@ void MainWindow::tabAdmin_init()
 
     ui->editAdminSoftwareDate->setReadOnly(true);
 
+    ui->editQueryError->setVisible(false);
+
     adminUpdateSoftwareUpdated();
 
 
@@ -96,14 +98,21 @@ bool MainWindow::adminQuerry(QString cmd, bool isNewRow)
     ui->tableAdminQuerryDB->setColumnCount(0);
 
     mAdminSqlResult = gpSql->queryFast(cmd);
-    if( mAdminSqlResult.isError())
+    bool isError = mAdminSqlResult.isError();
+
+    ui->editQueryError->setVisible(isError);
+    ui->tableAdminQuerryDB->setVisible(!isError);
+
+    if( isError )
     {
-        gpMainWindow->setStatusError(mAdminSqlResult.errorString());
+        ui->editQueryError->setPlainText(mAdminSqlResult.errorString());
         mAdminSqlResult.getQuery().finish();
         mAdminIsTableResult = false;
         ui->btnAdminSaveTable->setEnabled(false);
         return false;
     }
+
+
 
     // fill record
     QSqlRecord rec =  mAdminSqlResult.getRecord();
@@ -757,26 +766,28 @@ void MainWindow::on_btnUsersDelete_clicked()
 
 
 
-void MainWindow::on_tableMachinesMachines_itemSelectionChanged()
+void MainWindow::on_tableMachinesMachines_currentCellChanged(int currentRow, int currentColumn, int , int )
 {
-    QTableWidgetItem * item = ui->tableMachinesMachines->currentItem();
-    if( !item)
+    QTableWidgetItem * firstItem = ui->tableMachinesMachines->item(currentRow, 0);
+    if( !firstItem)
         return;
 
     ui->widgetMachines->setEnabled(true);
 
-    int id = CommonGUI::tableGetItemData(item).toInt();
+    int id = CommonGUI::tableGetItemData(firstItem).toInt();
 
     SqlResult rMachines = gpSql->queryFast("SELECT id, \"name\", ip  FROM machine WHERE id = ?", Sql::ARGS1(id));
     ui->labelMachinesSelected->setText( rMachines.byName("name").toString() );
     ui->editMachinesIP->setText( rMachines.byName("ip").toString() );
 }
 
+
 void MainWindow::on_btnMachinesEdit_clicked()
 {
-    QTableWidgetItem * item = ui->tableMachinesMachines->currentItem();
+    QTableWidgetItem * item = ui->tableMachinesMachines->item( ui->tableMachinesMachines->currentRow(), 0 );
     if( !item)
         return;
+
 
     int id = CommonGUI::tableGetItemData(item).toInt();
     QString name = ui->labelMachinesSelected->text();
@@ -817,12 +828,32 @@ void MainWindow::on_btnMachinesEdit_clicked()
 
 void MainWindow::adminMachinesUpdateTableIP()
 {
-    SqlResult rMachines = gpSql->queryFast("SELECT id, \"name\", ip  FROM machine ORDER BY id");
-    if( rMachines.isError() )
-    {
-        CommonGUI::showError("Mamka mu");
-    }
+    SqlResult rMachines = gpSql->queryFast("SELECT id, \"name\", ip, \"mac\" FROM machine ORDER BY id");
     CommonGUI::tableFill( ui->tableMachinesMachines, rMachines.getQuery(), 1);
     CommonGUI::tableAdjustColumns(ui->tableUsersMachines);
     ui->widgetMachines->setEnabled(false);
+}
+
+void MainWindow::on_pushButton_clicked()
+{
+    adminMachinesUpdateTableIP();
+}
+
+
+void MainWindow::on_btnAdminStatistics1_clicked()
+{
+    adminQuerry(
+             "SELECT relname, heap_blks_read, heap_blks_hit, "
+             "round(heap_blks_hit::numeric/(heap_blks_hit + heap_blks_read),3) "
+             " FROM pg_statio_user_tables "
+             " WHERE heap_blks_read > 0 "
+             " ORDER BY 4 "
+             " LIMIT 25 " );
+}
+
+void MainWindow::on_btnAdminStatistics2_clicked()
+{
+    adminQuerry( "SELECT 'cache hit rate' AS name, "
+                 " sum(heap_blks_hit) / (sum(heap_blks_hit) + sum(heap_blks_read)) AS ratio "
+                 " FROM pg_statio_user_tables;" );
 }

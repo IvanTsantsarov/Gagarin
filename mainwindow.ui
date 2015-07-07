@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1020</width>
-    <height>740</height>
+    <width>1098</width>
+    <height>792</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -41,7 +41,7 @@
             <item>
              <widget class="QTabWidget" name="tabWidget_4">
               <property name="currentIndex">
-               <number>2</number>
+               <number>0</number>
               </property>
               <widget class="QWidget" name="tabDB">
                <attribute name="title">
@@ -64,6 +64,20 @@
                        <font>
                         <pointsize>12</pointsize>
                        </font>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="btnAdminStatistics1">
+                      <property name="text">
+                       <string>Статистика 1</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="btnAdminStatistics2">
+                      <property name="text">
+                       <string>Статистика 2</string>
                       </property>
                      </widget>
                     </item>
@@ -147,6 +161,9 @@
                      </widget>
                     </item>
                    </layout>
+                  </item>
+                  <item>
+                   <widget class="QTextEdit" name="editQueryError"/>
                   </item>
                   <item>
                    <widget class="QTableWidget" name="tableAdminQuerryDB"/>
@@ -253,6 +270,11 @@
                          <string>Таблет IP</string>
                         </property>
                        </column>
+                       <column>
+                        <property name="text">
+                         <string>MAC</string>
+                        </property>
+                       </column>
                       </widget>
                      </item>
                      <item>
@@ -277,6 +299,12 @@
                             </item>
                             <item>
                              <widget class="QLineEdit" name="editMachinesIP">
+                              <property name="sizePolicy">
+                               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                                <horstretch>0</horstretch>
+                                <verstretch>0</verstretch>
+                               </sizepolicy>
+                              </property>
                               <property name="inputMask">
                                <string/>
                               </property>
@@ -305,6 +333,13 @@
                               </property>
                              </spacer>
                             </item>
+                            <item>
+                             <widget class="QPushButton" name="pushButton">
+                              <property name="text">
+                               <string>Опресни БД</string>
+                              </property>
+                             </widget>
+                            </item>
                            </layout>
                           </item>
                          </layout>
@@ -316,19 +351,6 @@
                    </item>
                   </layout>
                  </widget>
-                </item>
-                <item>
-                 <spacer name="horizontalSpacer_7">
-                  <property name="orientation">
-                   <enum>Qt::Horizontal</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>40</width>
-                    <height>20</height>
-                   </size>
-                  </property>
-                 </spacer>
                 </item>
                 <item>
                  <layout class="QHBoxLayout" name="horizontalLayout_9">
@@ -1125,7 +1147,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>1020</width>
+     <width>1098</width>
      <height>27</height>
     </rect>
    </property>

@@ -94,6 +94,7 @@ CREATE TABLE machine
   "name" character varying(100),
   ip character varying(15),
   id_printer int,
+  "mac" character varying(20),
   CONSTRAINT pkey_machine PRIMARY KEY (id)
 );
 

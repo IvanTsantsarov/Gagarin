@@ -158,9 +158,15 @@ private slots:
 
     void on_btnUsersDelete_clicked();
 
-    void on_tableMachinesMachines_itemSelectionChanged();
-
     void on_btnMachinesEdit_clicked();
+
+    void on_tableMachinesMachines_currentCellChanged(int currentRow, int currentColumn, int, int);
+
+    void on_pushButton_clicked();
+
+    void on_btnAdminStatistics1_clicked();
+
+    void on_btnAdminStatistics2_clicked();
 
 private:
     Ui::MainWindow *ui;

@@ -384,6 +384,9 @@ bool MainWindow::printTaskList(QPrinter* printer)
 
 void MainWindow::on_tabMain_currentChanged(int )
 {
+    if(!mLogin.isLogged())
+        return;
+
     QWidget* widget = ui->tabMain->currentWidget();
     if( widget == ui->tabConfig )
     {
@@ -391,7 +394,6 @@ void MainWindow::on_tabMain_currentChanged(int )
         fillConfigTables();
     }
 }
-
 
 
 
