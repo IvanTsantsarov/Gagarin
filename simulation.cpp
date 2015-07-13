@@ -72,6 +72,10 @@ bool Simulation::run(const int machineId, const QDateTime from, const QDateTime 
     }
     // create graph and assign data to it:
     mPlot->addGraph();
+
+    mPlot->graph(0)->setBrush(QColor(100, 0, 0));
+    mPlot->graph(0)->setPen(QColor(255, 100, 100));
+
     mPlot->graph(0)->setData(x, y);
     // give the axes some labels:
     mPlot->xAxis->setLabel("x");
@@ -80,6 +84,21 @@ bool Simulation::run(const int machineId, const QDateTime from, const QDateTime 
     mPlot->xAxis->setRange(-1, 1);
     mPlot->yAxis->setRange(0, 1);
     mPlot->replot();
+
+
+
+    QCPBars *myBars = new QCPBars(mPlot->xAxis, mPlot->yAxis);
+    mPlot->addPlottable(myBars);
+    // now we can modify properties of myBars:
+    myBars->setName("Bars Series 1");
+    QVector<double> keyData;
+    QVector<double> valueData;
+    keyData << 0.1 << 0.2 << 0.3;
+    valueData << 0.2 << 0.4 << 0.8;
+    myBars->setData(keyData, valueData);
+    mPlot->rescaleAxes();
+    mPlot->replot();
+
     return true;
 }
 
