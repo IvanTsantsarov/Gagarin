@@ -11,6 +11,7 @@ class QListWidgetItem;
 class QLineEdit;
 class SuggestList;
 class QPrinter;
+class Simulation;
 
 namespace Ui {
 class MainWindow;
@@ -36,6 +37,7 @@ class MainWindow : public QMainWindow
     SuggestList* mSuggests;
     Highlighter* mSqlHighlite;
     QLineEdit* mStatusEdit;
+    Simulation* mSimulation;
 
     void adminSaveTable(bool isAsk);
     void adminUpdateSoftwareUpdated();
@@ -54,6 +56,9 @@ class MainWindow : public QMainWindow
 
     void tabAdmin_init();
     void tabConfig_init();
+    void tabManager_init();
+
+    void tabManager_finish();
 
     bool adminQuerry(QString cmd, bool isNewRow = false);
     bool adminUsersCheckFields(bool isPasswordRequired);
@@ -167,6 +172,8 @@ private slots:
     void on_btnAdminStatistics1_clicked();
 
     void on_btnAdminStatistics2_clicked();
+
+    void on_btnManagerPlot_clicked();
 
 private:
     Ui::MainWindow *ui;

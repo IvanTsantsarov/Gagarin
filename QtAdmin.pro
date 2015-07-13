@@ -6,6 +6,7 @@
 
 QT       += core gui sql printsupport network
 
+
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 TARGET = QtAdmin
@@ -31,7 +32,10 @@ SOURCES += main.cpp\
     suggest.cpp \
     highlighter.cpp \
     tools/timespan.cpp \
-    dialogprint.cpp
+    dialogprint.cpp \
+    simulation.cpp \
+    tools/qcustomplot.cpp \
+    mainwindow_tabmanager.cpp
 
 HEADERS  += mainwindow.h \
     dialoglogin.h \
@@ -49,7 +53,9 @@ HEADERS  += mainwindow.h \
     suggest.h \
     highlighter.h \
     tools/timespan.h \
-    dialogprint.h
+    dialogprint.h \
+    simulation.h \
+    tools/qcustomplot.h
 
 FORMS    += mainwindow.ui \
     dialoglogin.ui \

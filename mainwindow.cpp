@@ -57,6 +57,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
     tabAdmin_init();
 
+    tabManager_init();
+
     // ui->groupTask->setEnabled(false);
 }
 
@@ -64,6 +66,7 @@ MainWindow::MainWindow(QWidget *parent) :
 MainWindow::~MainWindow()
 {
     statusBar()->removeWidget(mStatusEdit);
+    tabManager_finish();
     delete mStatusEdit;
 
     delete mSuggests;
@@ -119,11 +122,12 @@ bool MainWindow::login()
     {
         case uAdmin: tab = ui->tabAdmin; title = "Администратор"; break;
         case uConfig: tab = ui->tabConfig; title = "Конфигуратор";  break;
-        case uManager: break;
+        case uManager: tab = ui->tabManager; title = "Мениджър";  break;
         case uVisitor: break;
         case uSuper:
             ui->tabMain->insertTab(0, ui->tabAdmin, "Админ");
             ui->tabMain->insertTab(1, ui->tabConfig, "Конфиг");
+            ui->tabMain->insertTab(2, ui->tabManager, "Мениджър");
         return true;
     }
 
@@ -394,6 +398,5 @@ void MainWindow::on_tabMain_currentChanged(int )
         fillConfigTables();
     }
 }
-
 
 
