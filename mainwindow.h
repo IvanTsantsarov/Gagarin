@@ -175,6 +175,8 @@ private slots:
 
     void on_btnManagerPlot_clicked();
 
+    void on_btnSimulate_clicked();
+
 private:
     Ui::MainWindow *ui;
 };

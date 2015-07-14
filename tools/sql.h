@@ -30,7 +30,7 @@ public:
         return mQuery.value(name);
     }
 
-    QVariant byIndex(int col, int row = -1)
+    QVariant byIndex(int col = 0, int row = -1)
     {
         if( row >= 0)
             mQuery.seek(row, false);

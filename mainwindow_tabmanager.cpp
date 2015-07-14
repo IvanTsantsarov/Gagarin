@@ -5,6 +5,9 @@
 void MainWindow::tabManager_init()
 {
     mSimulation = new Simulation(ui->groupManagerGraphics);
+
+    ui->dtManagerFrom->setDateTime(QDateTime::currentDateTime());
+    ui->dtManagerTo->setDateTime(QDateTime::currentDateTime().addDays(1));
 }
 
 void MainWindow::tabManager_finish()

@@ -35,7 +35,8 @@ SOURCES += main.cpp\
     dialogprint.cpp \
     simulation.cpp \
     tools/qcustomplot.cpp \
-    mainwindow_tabmanager.cpp
+    mainwindow_tabmanager.cpp \
+    dialogprogress.cpp
 
 HEADERS  += mainwindow.h \
     dialoglogin.h \
@@ -55,12 +56,14 @@ HEADERS  += mainwindow.h \
     tools/timespan.h \
     dialogprint.h \
     simulation.h \
-    tools/qcustomplot.h
+    tools/qcustomplot.h \
+    dialogprogress.h
 
 FORMS    += mainwindow.ui \
     dialoglogin.ui \
     tools/dialogwait.ui \
-    dialogprint.ui
+    dialogprint.ui \
+    dialogprogress.ui
 
 DISTFILES += \
     etc/settings.ini \

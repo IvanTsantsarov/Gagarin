@@ -1,7 +1,8 @@
 #include "simulation.h"
-#include "tools/sql.h"
 #include "globals.h"
 #include "tools/qcustomplot.h"
+
+#include "dialogprogress.h"
 
 Simulation::Simulation(QWidget *parentWidget)
 {
@@ -9,6 +10,59 @@ Simulation::Simulation(QWidget *parentWidget)
     parentWidget->layout()->addWidget(mPlot);
 }
 
+Simulation::~Simulation()
+{
+    delete mPlot;
+    mPlot = NULL;
+}
+
+
+float Simulation::getRandomValue(float minValue, int maxValue)
+{
+    return minValue + (maxValue - minValue) * (float)rand() * (1.0f / (float)RAND_MAX);
+}
+
+int Simulation::getRandomIndex(int minIndex, int maxIndex)
+{
+    return round( getRandomValue(minIndex, maxIndex) );
+}
+
+float Simulation::getValueWithDeviation(float value, float deviationPercents)
+{
+    float deviation = deviationPercents * 0.01f;
+    return getRandomValue( value - deviation, value + deviation );
+}
+
+int Simulation::getCountWithDeviation(int count, float deviationPercents)
+{
+    return round( getValueWithDeviation(count, deviationPercents) );
+}
+
+bool Simulation::getRandomEvent(float percentSuccess)
+{
+    return percentSuccess > getRandomValue(0.0f, 100.0f);
+}
+
+QDateTime Simulation::incDT(QDateTime& dt, int seconds, float deviationPercents)
+{
+    return dt.addSecs(getCountWithDeviation(seconds, deviationPercents));
+}
+
+bool Simulation::incCurrentDT(int seconds, float deviationPercents)
+{
+    mDateTime = incDT(mDateTime, seconds, deviationPercents);
+    return mDateTime.isValid();
+}
+
+SqlResult Simulation::getRandomRow(const QString tableName, const QString conditions)
+{
+    SqlResult r = gpSql->queryFast( QString("SELECT COUNT(id) FROM %1").arg(tableName));
+    int count = r.byIndex().toInt();
+    int index = getRandomIndex(1, count);
+    QString addConditions = conditions.isEmpty() ? QString():  QString(" AND %1 ").arg(conditions);
+    SqlResult r2 = gpSql->queryFast( QString("SELECT * FROM %1 WHERE id = %2%3").arg(tableName).arg(index).arg(addConditions ) );
+    return r2;
+}
 
 bool Simulation::log(Event e, int id_extra, QString desc)
 {
@@ -16,9 +70,11 @@ bool Simulation::log(Event e, int id_extra, QString desc)
         return false;
 
    SqlResult r = gpSql->queryFast("INSERT INTO log(id_event, id_worker, id_machine, id_extra, dt, \"desc\") VALUES( ?, ?, ?, ?, ?, ?)",
-                                  Sql::ARGS6(e, mWorkerId, mMachineId, id_extra, QDateTime::currentDateTime(),desc), false );
+                                  Sql::ARGS6(e, mWorkerId, mMachineId, id_extra, mDateTime,desc), false );
    return !r.isError();
 }
+
+
 
 int Simulation::production(bool isSummary, int circulation, float waste_in, float waste_out, float waste_recycled, float control, float quantity_in, float quantity_out, int ctrlMessage)
 {
@@ -26,8 +82,8 @@ int Simulation::production(bool isSummary, int circulation, float waste_in, floa
         return false;
 
     gpSql->transactionStart("On new production");
-    SqlResult r = gpSql->queryFast("INSERT INTO production(dt, id_task, id_worker, summary, circulacion, waste_in, waste_out, waste_recycled, control, quantity_in, quantity_out, ctrl_msg) VALUES( now(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
-                                  Sql::ARGS11( mTaskId, mMachineId, isSummary, circulation, waste_in, waste_out, waste_recycled, control, quantity_in, quantity_out, ctrlMessage ) );
+    SqlResult r = gpSql->queryFast("INSERT INTO production(dt, id_task, id_worker, summary, circulacion, waste_in, waste_out, waste_recycled, control, quantity_in, quantity_out, ctrl_msg) VALUES( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                                  Sql::ARGS12( mDateTime, mTaskId, mMachineId, isSummary, circulation, waste_in, waste_out, waste_recycled, control, quantity_in, quantity_out, ctrlMessage ) );
 
    if( r.isError() )
    {
@@ -39,7 +95,7 @@ int Simulation::production(bool isSummary, int circulation, float waste_in, floa
 
    if( !isSummary)
    {
-        r = gpSql->queryFast("UPDATE task SET remains = remains - ?", Sql::ARGS1(quantity_out), false);
+        r = gpSql->queryFast("UPDATE task SET remains = remains - ? WHERE id = ? RETURNING remains", Sql::ARGS2(quantity_out, mTaskId));
         if( r.isError())
         {
             gpSql->transactionRollback("On new production");
@@ -49,55 +105,173 @@ int Simulation::production(bool isSummary, int circulation, float waste_in, floa
 
    gpSql->transactionCommit("On new production");
 
+   mRemains = r.byName("remains").toFloat();
+
    return id_production;
 }
 
 
-
-
-
-Simulation::~Simulation()
+int Simulation::generateTasks(const int id_machine, const QDateTime dt, const QDateTime dt_exped)
 {
-    delete mPlot;
-    mPlot = NULL;
+
+    int tasksCount = dt.daysTo(dt_exped) * 4;
+
+    bool isCancel = false;
+    DialogProgress dlgProgress;
+    dlgProgress.run("Генериране на задачи...", tasksCount, &isCancel);
+
+    gpSql->transactionStart("Generating tasks");
+    for( int taskIndex = 0; taskIndex < tasksCount; taskIndex ++)
+    {
+        // Generate task
+        int id_client = getRandomRow("client").byName("id").toInt();
+        int id_material= getRandomRow("material").byName("id").toInt();
+        float quantity = getRandomValue(10, 40) * 10000;
+
+        QString cmd =  QString(
+                    "INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt, dt_exped, op_prev, op_next) "
+                    "VALUES('%1','%2', '%3', '%4', '%4','1', '1', 'Тестова задача %5', '1', '2', '<Забележка>', %6, %7, '0', '0' )" );
+
+
+        SqlResult r = gpSql->queryFast(cmd, Sql::ARGS7(id_client, id_material, id_machine, quantity, taskIndex, dt, dt_exped) );
+        if( r.isError() )
+        {
+            dlgProgress.close();
+            gpSql->transactionRollback("Generating tasks");
+            return 0;
+        }
+
+        dlgProgress.inc();
+
+        if( isCancel)
+        {
+            dlgProgress.close();
+            gpSql->transactionRollback("Generating tasks");
+            return 0;
+        }
+    }
+
+    gpSql->transactionCommit("Generating tasks");
+
+    return tasksCount;
 }
 
-bool Simulation::run(const int machineId, const QDateTime from, const QDateTime to)
+bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime to)
 {
-    QVector<double> x(101), y(101); // initialize with entries 0..100
-    for (int i=0; i<101; ++i)
+    mDateTime = from;
+
+    // generate some tasks
+    if( !generateTasks(id_machine, from.addDays(-1), to.addDays(1)))
+        return false;
+
+
+
+    // get workers count on this machine
+    SqlResult rWorkers = gpSql->queryFast("SELECT id FROM worker WHERE ? = ANY(machines)", Sql::ARGS1(id_machine));
+    if( rWorkers.isError())
+        return false;
+    int workersCount = rWorkers.rowsCount();
+    mWorkerId = 1;
+
+
+    QDateTime dtLogin = mDateTime;
+
+    if( !log(eLogin))
+        return false;
+
+    bool isCancel = false;
+    DialogProgress dlgProgress;
+    dlgProgress.run("Генериране на производство...", hour2sec(8), &isCancel);
+    QDateTime dtStartGeneration = mDateTime;
+
+    while(mDateTime < to)
     {
-      x[i] = i/50.0 - 1; // x goes from -1 to 1
-      y[i] = x[i]*x[i]; // let's plot a quadratic function
+        // check for end-of-the-shift time (8 hours)
+        if( dtLogin.secsTo(mDateTime) > hour2sec(8) )
+        {
+            if( !log(eLogout))
+                return false;
+
+            // wait for next worker to login
+            incCurrentDTMinutes(20, 50);
+
+            mWorkerId ++;
+            if(  mWorkerId > workersCount )
+                mWorkerId = 1;
+            if( !log(eLogin))
+                return false;
+            dtLogin = mDateTime;
+        }
+
+        // increment time for choice
+        incCurrentDTMinutes(3, 50);
+
+        // take a task
+        SqlResult rTask = getRandomRow("task", "status = 1");
+        if( rTask.isError())
+            return false;
+
+        mTaskId = rTask.byName("id").toInt();
+
+        dlgProgress.inc( dtStartGeneration.secsTo(mDateTime), QString("Работник %1, Задача %2").arg(mWorkerId).arg(mTaskId) );
+
+        if( !log(eTaskAssigned, mTaskId))
+            return false;
+
+        // increment time for pressing preparation
+        incCurrentDTMinutes(1, 50);
+
+        if( !log(ePreparationStart))
+            return false;
+
+        // increment time for processing preparation
+        incCurrentDTHours(2, 90);
+
+        if( !log(ePreparationEnd))
+            return false;
+
+        mRemains = rTask.byName("remains").toFloat();
+        float quantity = rTask.byName("quantity").toFloat();
+
+        int productionPackage = quantity / getRandomValue(10, 30);
+
+        int controlMsg = getRandomIndex(1000, 9999);
+
+        // do production
+        while( mRemains )
+        {
+            // wait for package of production to occur
+            incCurrentDTMinutes(15, 10);
+
+            float waste_in = productionPackage * getRandomValue(0.01f, 0.02f);
+            float waste_out = productionPackage * getRandomValue(0.02f, 0.03f);
+            float waste_control = productionPackage * getRandomValue(0.02f, 0.05f);
+
+            production(false, 1, waste_in, waste_out, 0, 0, productionPackage, productionPackage - waste_in - waste_out - waste_control, controlMsg );
+
+            // check for interrupt
+            if( getRandomEvent(0.1) )
+            {
+                log(eInterruptStart);
+                incCurrentDTHours(1, 50);
+                log(eInterruptEnd, 0, "<Тестово прекъсване>");
+            }
+
+            dlgProgress.inc(dtStartGeneration.secsTo(mDateTime));
+
+            if( isCancel)
+                return false;
+        }
+
+        SqlResult rTaskFinished = gpSql->queryFast("UPDATE task SET status = 1 WHERE id = ?", Sql::ARGS1(mTaskId));
+        if( rTaskFinished.isError())
+            return false;
+
+        if( !log(eTaskFinished, mTaskId) )
+            return false;
+
     }
-    // create graph and assign data to it:
-    mPlot->addGraph();
 
-    mPlot->graph(0)->setBrush(QColor(100, 0, 0));
-    mPlot->graph(0)->setPen(QColor(255, 100, 100));
-
-    mPlot->graph(0)->setData(x, y);
-    // give the axes some labels:
-    mPlot->xAxis->setLabel("x");
-    mPlot->yAxis->setLabel("y");
-    // set axes ranges, so we see all data:
-    mPlot->xAxis->setRange(-1, 1);
-    mPlot->yAxis->setRange(0, 1);
-    mPlot->replot();
-
-
-
-    QCPBars *myBars = new QCPBars(mPlot->xAxis, mPlot->yAxis);
-    mPlot->addPlottable(myBars);
-    // now we can modify properties of myBars:
-    myBars->setName("Bars Series 1");
-    QVector<double> keyData;
-    QVector<double> valueData;
-    keyData << 0.1 << 0.2 << 0.3;
-    valueData << 0.2 << 0.4 << 0.8;
-    myBars->setData(keyData, valueData);
-    mPlot->rescaleAxes();
-    mPlot->replot();
 
     return true;
 }
