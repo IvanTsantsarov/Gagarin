@@ -59,6 +59,7 @@ void MainWindow::tabAdmin_init()
     // fill machines table
     SqlResult rMachines = gpSql->queryFast("SELECT id, \"name\"  FROM machine ORDER BY id");
     CommonGUI::tableFill( ui->tableUsersMachines, rMachines.getQuery(), 1);
+    rMachines.getQuery().first();
     CommonGUI::tableFill( ui->tableSimulationMachines, rMachines.getQuery(), 1);
     rMachines.getQuery().finish();
 
@@ -862,8 +863,3 @@ void MainWindow::on_btnAdminStatistics2_clicked()
                  " FROM pg_statio_user_tables;" );
 }
 
-
-void MainWindow::on_btnSimulate_clicked()
-{
-
-}

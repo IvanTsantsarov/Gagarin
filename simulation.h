@@ -11,8 +11,6 @@
 #define hour2sec(__hour__) (__hour__ * 3600)
 
 
-class QCustomPlot;
-
 class Simulation : public QObject
 {
     Q_OBJECT
@@ -20,7 +18,6 @@ class Simulation : public QObject
     int mMachineId, mWorkerId, mTaskId;
     float mRemains;
     QDateTime mDateTime;
-    QCustomPlot* mPlot;
 
     float getRandomValue( float minValue, int maxValue);
     int getRandomIndex( int minIndex, int maxIndex);
@@ -43,7 +40,7 @@ class Simulation : public QObject
 
 
 public:
-    explicit Simulation(QWidget *parentWidget);
+    explicit Simulation();
     ~Simulation();
 
     bool run(const int id_machine, const QDateTime from = QDateTime::currentDateTime(), const QDateTime to = QDateTime::currentDateTime());

@@ -1,19 +1,14 @@
 #include "simulation.h"
 #include "globals.h"
-#include "tools/qcustomplot.h"
-
 #include "dialogprogress.h"
+#include <math.h>
 
-Simulation::Simulation(QWidget *parentWidget)
+Simulation::Simulation()
 {
-    mPlot = new QCustomPlot(parentWidget);
-    parentWidget->layout()->addWidget(mPlot);
 }
 
 Simulation::~Simulation()
 {
-    delete mPlot;
-    mPlot = NULL;
 }
 
 
@@ -92,6 +87,7 @@ int Simulation::production(bool isSummary, int circulation, float waste_in, floa
    }
 
    int id_production = r.byIndex(0).toInt();
+   r.getQuery().finish();
 
    if( !isSummary)
    {
@@ -101,6 +97,8 @@ int Simulation::production(bool isSummary, int circulation, float waste_in, floa
             gpSql->transactionRollback("On new production");
             return -1;
         }
+
+        r.getQuery().finish();
    }
 
    gpSql->transactionCommit("On new production");
@@ -130,10 +128,11 @@ int Simulation::generateTasks(const int id_machine, const QDateTime dt, const QD
 
         QString cmd =  QString(
                     "INSERT INTO task(id_client, id_material, id_machine, quantity, remains, circulacions, status, product, id_product_type, id_package_type, note, dt, dt_exped, op_prev, op_next) "
-                    "VALUES('%1','%2', '%3', '%4', '%4','1', '1', 'Тестова задача %5', '1', '2', '<Забележка>', %6, %7, '0', '0' )" );
+                    "VALUES('%1','%2', '%3', '%4', '%4','1', '1', 'Тестова задача %5', '1', '2', '<Забележка>', ?, ?, '0', '0' )" )
+                .arg(id_client).arg(id_material).arg(id_machine).arg(quantity).arg(taskIndex);
 
 
-        SqlResult r = gpSql->queryFast(cmd, Sql::ARGS7(id_client, id_material, id_machine, quantity, taskIndex, dt, dt_exped) );
+        SqlResult r = gpSql->queryFast(cmd, Sql::ARGS2(dt, dt_exped) );
         if( r.isError() )
         {
             dlgProgress.close();
@@ -238,7 +237,7 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
         int controlMsg = getRandomIndex(1000, 9999);
 
         // do production
-        while( mRemains )
+        while( mRemains > 0 )
         {
             // wait for package of production to occur
             incCurrentDTMinutes(15, 10);

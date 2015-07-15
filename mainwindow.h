@@ -18,6 +18,7 @@ class MainWindow;
 }
 
 class Highlighter;
+class QCustomPlot;
 
 class MainWindow : public QMainWindow
 {
@@ -38,6 +39,7 @@ class MainWindow : public QMainWindow
     Highlighter* mSqlHighlite;
     QLineEdit* mStatusEdit;
     Simulation* mSimulation;
+    QCustomPlot* mPlot;
 
     void adminSaveTable(bool isAsk);
     void adminUpdateSoftwareUpdated();
@@ -176,6 +178,18 @@ private slots:
     void on_btnManagerPlot_clicked();
 
     void on_btnSimulate_clicked();
+
+    void on_dtSimulationFrom_dateTimeChanged(const QDateTime &dateTime);
+
+    void on_dtSimulationTo_dateTimeChanged(const QDateTime &dateTime);
+
+    void on_radioManagerMachine_toggled(bool checked);
+
+    void on_radioManagerWorker_toggled(bool checked);
+
+    void on_btnManagerPlotSelectAll_clicked();
+
+    void on_btnSimulateSelectAll_clicked();
 
 private:
     Ui::MainWindow *ui;
