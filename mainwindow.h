@@ -18,7 +18,7 @@ class MainWindow;
 }
 
 class Highlighter;
-class QCustomPlot;
+class Plot;
 
 class MainWindow : public QMainWindow
 {
@@ -39,7 +39,8 @@ class MainWindow : public QMainWindow
     Highlighter* mSqlHighlite;
     QLineEdit* mStatusEdit;
     Simulation* mSimulation;
-    QCustomPlot* mPlot;
+    Plot* mPlot;
+
 
     void adminSaveTable(bool isAsk);
     void adminUpdateSoftwareUpdated();

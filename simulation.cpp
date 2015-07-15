@@ -98,12 +98,12 @@ int Simulation::production(bool isSummary, int circulation, float waste_in, floa
             return -1;
         }
 
+        mRemains = r.byName("remains").toFloat();
+
         r.getQuery().finish();
    }
 
    gpSql->transactionCommit("On new production");
-
-   mRemains = r.byName("remains").toFloat();
 
    return id_production;
 }
