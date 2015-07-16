@@ -163,8 +163,6 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
     if( !generateTasks(id_machine, from.addDays(-1), to.addDays(1)))
         return false;
 
-
-
     // get workers count on this machine
     SqlResult rWorkers = gpSql->queryFast("SELECT id FROM worker WHERE ? = ANY(machines)", Sql::ARGS1(id_machine));
     if( rWorkers.isError())
@@ -180,7 +178,8 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
 
     bool isCancel = false;
     DialogProgress dlgProgress;
-    dlgProgress.run("Генериране на производство...", hour2sec(8), &isCancel);
+    QString machineName = gpSql->queryFast( QString("SELECT \"name\" FROM machine WHERE id = %1").arg(id_machine) ).byIndex(0).toString();
+    dlgProgress.run(QString("Генериране на производство за машина: %1").arg(machineName), hour2sec(8), &isCancel);
     QDateTime dtStartGeneration = mDateTime;
 
     while(mDateTime < to)
@@ -212,7 +211,7 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
 
         mTaskId = rTask.byName("id").toInt();
 
-        dlgProgress.inc( dtStartGeneration.secsTo(mDateTime), QString("Работник %1, Задача %2").arg(mWorkerId).arg(mTaskId) );
+        dlgProgress.setVal(dtStartGeneration.secsTo(mDateTime), QString("Работник %1, Задача %2").arg(mWorkerId).arg(mTaskId) );
 
         if( !log(eTaskAssigned, mTaskId))
             return false;
@@ -246,7 +245,7 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
             float waste_out = productionPackage * getRandomValue(0.02f, 0.03f);
             float waste_control = productionPackage * getRandomValue(0.02f, 0.05f);
 
-            production(false, 1, waste_in, waste_out, 0, 0, productionPackage, productionPackage - waste_in - waste_out - waste_control, controlMsg );
+            production(false, 1, waste_in, waste_out, 0, waste_control, productionPackage, productionPackage - waste_in - waste_out - waste_control, controlMsg );
 
             // check for interrupt
             if( getRandomEvent(0.1) )
@@ -256,11 +255,15 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
                 log(eInterruptEnd, 0, "<Тестово прекъсване>");
             }
 
-            dlgProgress.inc(dtStartGeneration.secsTo(mDateTime));
+            dlgProgress.setVal(dtStartGeneration.secsTo(mDateTime));
 
             if( isCancel)
                 return false;
         }
+
+        float waste_recycled =  quantity * getRandomValue(0.01f, 0.02f);
+
+        production(true, 1, 0, 0, waste_recycled);
 
         SqlResult rTaskFinished = gpSql->queryFast("UPDATE task SET status = 1 WHERE id = ?", Sql::ARGS1(mTaskId));
         if( rTaskFinished.isError())
@@ -270,7 +273,6 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
             return false;
 
     }
-
 
     return true;
 }

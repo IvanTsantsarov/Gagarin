@@ -36,7 +36,7 @@ class Simulation : public QObject
     int generateTasks(const int id_machine, const QDateTime dt, const QDateTime dt_exped);
 
     bool log(Event e, int id_extra = 0, QString desc = QString());
-    int production(bool isSummary, int circulation, float waste_in, float waste_out, float waste_recycled, float control, float quantity_in, float quantity_out, int ctrlMessage);
+    int production(bool isSummary, int circulation = 1, float waste_in = 0, float waste_out = 0, float waste_recycled = 0, float control = 0, float quantity_in = 0, float quantity_out = 0, int ctrlMessage = 0 );
 
 
 public:

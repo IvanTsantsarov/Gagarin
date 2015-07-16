@@ -64,11 +64,24 @@ void MainWindow::on_btnSimulate_clicked()
         return;
     }
 
+    bool isOk = true;
     foreach(QTableWidgetItem* item, ls)
     {
         int id_machine = CommonGUI::tableGetItemData(item).toInt();
-        mSimulation->run(id_machine, from, to);
+        if( !mSimulation->run(id_machine, from, to) )
+        {
+            isOk = false;
+            break;
+        }
     }
+
+    if( isOk )
+    {
+        setStatusSuccess( QString("Симулацията от:%1 до:%2 завършена успешно!").arg(from.toString(DT_TABLEWIDGET_FORMAT)).arg(to.toString(DT_TABLEWIDGET_FORMAT)) );
+        CommonGUI::showInfo("Симулацията приключена успешно!");
+    }else
+        CommonGUI::showInfo("Грeшка или принудително прекъсната симулация!");
+
 }
 
 void MainWindow::on_btnManagerPlotSelectAll_clicked()

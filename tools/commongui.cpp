@@ -9,7 +9,7 @@
 #include <QScrollBar>
 #include <QComboBox>
 #include <QDebug>
-
+#include <QApplication>
 
 #include "commongui.h"
 #include "common.h"
@@ -173,6 +173,11 @@ bool CommonGUI::showQuestion(const QString questionString)
     if( QMessageBox::question(gpMainWindow, "Въпрос?", questionString, QMessageBox::Yes|QMessageBox::No|QMessageBox::Cancel) != QMessageBox::Yes)
         return false;
     return true;
+}
+
+void CommonGUI::processMessages(int msecWait)
+{
+    QApplication::processEvents(QEventLoop::AllEvents, msecWait);
 }
 
 int CommonGUI::tableFill(QTableWidget* table, QSqlQuery& q, int dataValuesCount,  QList<bool>* verticalHeaderMarks, bool isFormat)

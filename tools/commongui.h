@@ -121,6 +121,8 @@ public:
     static void showWarning(const QString warningString);
     static void showError(const QString errorString);
     static bool showQuestion(const QString questionString);
+
+    static void processMessages(int msecWait = 0);
 };
 
 
