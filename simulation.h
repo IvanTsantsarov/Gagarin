@@ -19,7 +19,7 @@ class Simulation : public QObject
     float mRemains;
     QDateTime mDateTime;
 
-    float getRandomValue( float minValue, int maxValue);
+    float getRandomValue( float minValue = 0.0f, int maxValue = 1.0f);
     int getRandomIndex( int minIndex, int maxIndex);
     float getValueWithDeviation( float value, float deviationPercents);
     int getCountWithDeviation( int count, float deviationPercents);

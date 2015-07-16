@@ -179,8 +179,11 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
     bool isCancel = false;
     DialogProgress dlgProgress;
     QString machineName = gpSql->queryFast( QString("SELECT \"name\" FROM machine WHERE id = %1").arg(id_machine) ).byIndex(0).toString();
-    dlgProgress.run(QString("Генериране на производство за машина: %1").arg(machineName), hour2sec(8), &isCancel);
+    dlgProgress.run(QString("Генериране на производство за: %1").arg(machineName), hour2sec(8), &isCancel);
     QDateTime dtStartGeneration = mDateTime;
+
+    float workerRang = getRandomValue();
+    float workerRangInv = 1.0f/workerRang;
 
     while(mDateTime < to)
     {
@@ -199,6 +202,8 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
             if( !log(eLogin))
                 return false;
             dtLogin = mDateTime;
+            workerRang = getRandomValue();
+            workerRangInv = 1.0f/workerRang;
         }
 
         // increment time for choice
@@ -222,8 +227,8 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
         if( !log(ePreparationStart))
             return false;
 
-        // increment time for processing preparation
-        incCurrentDTHours(2, 90);
+        // increment time for processing preparation end
+        incCurrentDTHours(workerRang * 4, 50);
 
         if( !log(ePreparationEnd))
             return false;
@@ -241,17 +246,22 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
             // wait for package of production to occur
             incCurrentDTMinutes(15, 10);
 
-            float waste_in = productionPackage * getRandomValue(0.01f, 0.02f);
-            float waste_out = productionPackage * getRandomValue(0.02f, 0.03f);
-            float waste_control = productionPackage * getRandomValue(0.02f, 0.05f);
+            float produced = productionPackage;
+            if( produced > mRemains)
+                produced = mRemains;
 
-            production(false, 1, waste_in, waste_out, 0, waste_control, productionPackage, productionPackage - waste_in - waste_out - waste_control, controlMsg );
+            float waste_in = produced * getRandomValue(workerRang*0.1f, workerRang*0.2f);
+            float waste_out = produced * getRandomValue(workerRang*0.2f, workerRang*0.3f);
+            float waste_control = produced * getRandomValue(workerRang*0.2f, workerRang*0.5f);
+
+            float producedOut = produced - waste_in;
+            production(false, 1, waste_in, waste_out, 0, waste_control, produced, producedOut, controlMsg );
 
             // check for interrupt
-            if( getRandomEvent(0.1) )
+            if( getRandomEvent(workerRang) )
             {
                 log(eInterruptStart);
-                incCurrentDTHours(1, 50);
+                incCurrentDTHours(workerRang * 2, 50);
                 log(eInterruptEnd, 0, "<Тестово прекъсване>");
             }
 
@@ -261,7 +271,7 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
                 return false;
         }
 
-        float waste_recycled =  quantity * getRandomValue(0.01f, 0.02f);
+        float waste_recycled =  workerRangInv * quantity * getRandomValue(0.01f, 0.02f);
 
         production(true, 1, 0, 0, waste_recycled);
 
