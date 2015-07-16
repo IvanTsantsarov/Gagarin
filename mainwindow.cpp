@@ -49,7 +49,7 @@ MainWindow::MainWindow(QWidget *parent) :
         return;
     }
 
-    // adminInitDB();
+    adminInitDB();
 
     login();
 
