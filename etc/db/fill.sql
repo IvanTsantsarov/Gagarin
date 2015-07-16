@@ -125,7 +125,7 @@ INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'
 INSERT INTO printer("name", ip) VALUES('DCP-7065DN','192.168.0.30');
 
 /****************************************** MACHINES ******************************************/
-INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('1','R706','127.0.0.1', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('1','R706','192.168.0.121', '1', '');
 INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('1','R905','192.168.1.101', '1', '');
 INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('1','R705','192.168.0.103', '1', '');
 INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BOBST 102','192.168.0.104', '1', '');

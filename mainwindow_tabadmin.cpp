@@ -59,11 +59,16 @@ void MainWindow::tabAdmin_init()
     // fill machines table
     SqlResult rMachines = gpSql->queryFast("SELECT id, \"name\"  FROM machine ORDER BY id");
     CommonGUI::tableFill( ui->tableUsersMachines, rMachines.getQuery(), 1);
+    rMachines.getQuery().first();
+    CommonGUI::tableFill( ui->tableSimulationMachines, rMachines.getQuery(), 1);
     rMachines.getQuery().finish();
 
     adminMachinesUpdateTableIP();
 
     ui->widgetUsersEdit->setEnabled(false);
+
+    ui->dtSimulationFrom->setDateTime(QDateTime::currentDateTime());
+    ui->dtSimulationTo->setDateTime(QDateTime::currentDateTime().addDays(1));
 }
 
 void MainWindow::on_btnDBInit_clicked()
@@ -857,3 +862,4 @@ void MainWindow::on_btnAdminStatistics2_clicked()
                  " sum(heap_blks_hit) / (sum(heap_blks_hit) + sum(heap_blks_read)) AS ratio "
                  " FROM pg_statio_user_tables;" );
 }
+
