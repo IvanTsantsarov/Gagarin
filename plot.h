@@ -19,7 +19,10 @@ public:
     explicit Plot(QWidget* parentWidget);
     ~Plot();
 
-    bool drawBarsGroups(QList<QVector<double> > *ampl, int columsCount, float width, const QList<QBrush>& brushes, const QList<QPen>& pens, QStringList names = QStringList() );
+    bool drawBarsGroups(QList<QVector<double> > *ampl,
+                        int seriesCount, float width,
+                        const QList<QBrush>& brushes, const QList<QPen>& pens,
+                        QStringList legendBars = QStringList(), QStringList seriesNames = QStringList());
 
 signals:
 

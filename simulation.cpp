@@ -78,7 +78,7 @@ int Simulation::production(bool isSummary, int circulation, float waste_in, floa
 
     gpSql->transactionStart("On new production");
     SqlResult r = gpSql->queryFast("INSERT INTO production(dt, id_task, id_worker, summary, circulacion, waste_in, waste_out, waste_recycled, control, quantity_in, quantity_out, ctrl_msg) VALUES( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
-                                  Sql::ARGS12( mDateTime, mTaskId, mMachineId, isSummary, circulation, waste_in, waste_out, waste_recycled, control, quantity_in, quantity_out, ctrlMessage ) );
+                                  Sql::ARGS12( mDateTime, mTaskId, mWorkerId, isSummary, circulation, waste_in, waste_out, waste_recycled, control, quantity_in, quantity_out, ctrlMessage ) );
 
    if( r.isError() )
    {
@@ -271,9 +271,9 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
                 return false;
         }
 
-        float waste_recycled =  workerRangInv * quantity * getRandomValue(0.01f, 0.02f);
+        float waste_recycled =  workerRangInv * quantity * getRandomValue(1.0f, 2.0f);
 
-        production(true, 1, 0, 0, waste_recycled);
+        production(true, 1, 0, 0, waste_recycled, 0, 0, 0, controlMsg);
 
         SqlResult rTaskFinished = gpSql->queryFast("UPDATE task SET status = 1 WHERE id = ?", Sql::ARGS1(mTaskId));
         if( rTaskFinished.isError())

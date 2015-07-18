@@ -104,8 +104,8 @@ void MainWindow::on_btnManagerPlot_clicked()
 
     if( ui->radioManagerWorker->isChecked() )
     {
-        QList<QTableWidgetItem*> ls = ui->tableManagerGraphics->selectedItems();
-        if(ls.length() < 1)
+        QList<QTableWidgetItem*> items = ui->tableManagerGraphics->selectedItems();
+        if(items.length() < 1)
         {
             CommonGUI::showError("Няма избрани служители!");
             return;
@@ -120,10 +120,12 @@ void MainWindow::on_btnManagerPlot_clicked()
         QVector<double> vals2;
         QVector<double> vals3;
 
+        QStringList names;
 
-        foreach(QTableWidgetItem* item, ls )
+        foreach(QTableWidgetItem* item, items )
         {
             int id_worker = CommonGUI::tableGetItemData(item).toInt();
+            names.append(item->text());
 
             SqlResult rProduction = gpSql->queryFast( QString("SELECT SUM(quantity_out) AS sum_q, SUM(waste_out), SUM(waste_recycled), SUM(control) FROM production WHERE id = %1 AND dt >= ? AND dt <= ? ORDER BY sum_q").arg(id_worker),
                                                       Sql::ARGS2(from, to) );
@@ -147,19 +149,19 @@ void MainWindow::on_btnManagerPlot_clicked()
         QList<QBrush> brushes;
         QList<QPen> pens;
 
-        brushes.append(QColor(0, 0, 255, 50));
-        pens.append(QColor(0, 0, 255));
+        brushes.append(QColor(0, 180, 0, 50));
+        pens.append(QColor(0, 100, 0));
+
+        brushes.append(QColor(255, 0, 0, 50));
+        pens.append(QColor(255, 0, 0));
 
         brushes.append(QColor(180, 00, 120, 50));
         pens.append(QColor(180, 00, 120));
 
-        brushes.append(QColor(255, 154, 0, 50));
-        pens.append(QColor(255, 154, 0));
+        brushes.append(QColor(220, 160, 0, 50));
+        pens.append(QColor(220, 160, 0));
 
-        brushes.append(QColor(160, 00, 100, 50));
-        pens.append(QColor(160, 00, 100));
-
-        mPlot->drawBarsGroups( &ampl, 4, 0.15f, brushes, pens );
+        mPlot->drawBarsGroups( &ampl, items.count(), 0.10f, brushes, pens, QString("Произведено|Загуби|Макалатури|Контролни").split('|'), names );
     }
 }
 
