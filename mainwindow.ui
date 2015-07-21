@@ -1220,6 +1220,13 @@
                       </layout>
                      </item>
                      <item>
+                      <widget class="QCheckBox" name="checkManagerLegend">
+                       <property name="text">
+                        <string>Легенда</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
                       <widget class="QPushButton" name="btnManagerPlotSelectAll">
                        <property name="text">
                         <string>Избери всички</string>

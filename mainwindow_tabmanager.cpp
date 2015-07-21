@@ -55,6 +55,11 @@ void MainWindow::on_btnSimulate_clicked()
         return;
     }
 
+    if( CommonGUI::showQuestion("Желаете ли първо да инициалирате базите данни?") )
+    {
+        adminInitDB();
+    }
+
     QDateTime from = ui->dtSimulationFrom->dateTime();
     QDateTime to = ui->dtSimulationTo->dateTime();
 
@@ -127,7 +132,7 @@ void MainWindow::on_btnManagerPlot_clicked()
             int id_worker = CommonGUI::tableGetItemData(item).toInt();
             names.append(item->text());
 
-            SqlResult rProduction = gpSql->queryFast( QString("SELECT SUM(quantity_out) AS sum_q, SUM(waste_out), SUM(waste_recycled), SUM(control) FROM production WHERE id = %1 AND dt >= ? AND dt <= ? ORDER BY sum_q").arg(id_worker),
+            SqlResult rProduction = gpSql->queryFast( QString("SELECT SUM(quantity_out), SUM(waste_out), SUM(waste_recycled), SUM(control) FROM production WHERE id_worker = %1 AND dt >= ? AND dt <= ?").arg(id_worker),
                                                       Sql::ARGS2(from, to) );
             if( rProduction.isError())
             {
@@ -161,7 +166,7 @@ void MainWindow::on_btnManagerPlot_clicked()
         brushes.append(QColor(220, 160, 0, 50));
         pens.append(QColor(220, 160, 0));
 
-        mPlot->drawBarsGroups( &ampl, items.count(), 0.10f, brushes, pens, QString("Произведено|Загуби|Макалатури|Контролни").split('|'), names );
+        mPlot->drawBarsGroups( ampl, items.count(), 0.08f, brushes, pens, QString("Произведено|Загуби|Макалатури|Контролни").split('|'), names, ui->checkManagerLegend->isChecked() );
     }
 }
 
@@ -174,4 +179,9 @@ void MainWindow::on_dtSimulationFrom_dateTimeChanged(const QDateTime &dateTime)
 void MainWindow::on_dtSimulationTo_dateTimeChanged(const QDateTime &dateTime)
 {
     ui->dtManagerTo->setDateTime(dateTime);
+}
+
+void MainWindow::on_checkManagerLegend_clicked()
+{
+    mPlot->showLegend( ui->checkManagerLegend->isChecked() );
 }

@@ -155,6 +155,7 @@ int Simulation::generateTasks(const int id_machine, const QDateTime dt, const QD
     return tasksCount;
 }
 
+
 bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime to)
 {
     mDateTime = from;
@@ -168,8 +169,8 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
     if( rWorkers.isError())
         return false;
     int workersCount = rWorkers.rowsCount();
-    mWorkerId = 1;
-
+    int workerIndex = 0;
+    mWorkerId = rWorkers.byIndex(0, workerIndex).toInt();
 
     QDateTime dtLogin = mDateTime;
 
@@ -196,9 +197,12 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
             // wait for next worker to login
             incCurrentDTMinutes(20, 50);
 
-            mWorkerId ++;
-            if(  mWorkerId > workersCount )
-                mWorkerId = 1;
+            workerIndex ++;
+            if(  workerIndex >= workersCount )
+                workerIndex = 0;
+
+            mWorkerId = rWorkers.byIndex(0, workerIndex).toInt();
+
             if( !log(eLogin))
                 return false;
             dtLogin = mDateTime;
@@ -250,9 +254,9 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
             if( produced > mRemains)
                 produced = mRemains;
 
-            float waste_in = produced * getRandomValue(workerRang*0.1f, workerRang*0.2f);
-            float waste_out = produced * getRandomValue(workerRang*0.2f, workerRang*0.3f);
-            float waste_control = produced * getRandomValue(workerRang*0.2f, workerRang*0.5f);
+            float waste_in = produced * getRandomValue(workerRang*0.01f, workerRang*0.02f);
+            float waste_out = produced * getRandomValue(workerRang*0.01f, workerRang*0.02f);
+            float waste_control = produced * getRandomValue(workerRang*0.01f, workerRang*0.02f);
 
             float producedOut = produced - waste_in;
             production(false, 1, waste_in, waste_out, 0, waste_control, produced, producedOut, controlMsg );
@@ -271,11 +275,11 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
                 return false;
         }
 
-        float waste_recycled =  workerRangInv * quantity * getRandomValue(1.0f, 2.0f);
+        float waste_recycled =  workerRangInv * quantity * getRandomValue(0.01f, 0.02f);
 
         production(true, 1, 0, 0, waste_recycled, 0, 0, 0, controlMsg);
 
-        SqlResult rTaskFinished = gpSql->queryFast("UPDATE task SET status = 1 WHERE id = ?", Sql::ARGS1(mTaskId));
+        SqlResult rTaskFinished = gpSql->queryFast("UPDATE task SET status = 4 WHERE id = ?", Sql::ARGS1(mTaskId));
         if( rTaskFinished.isError())
             return false;
 

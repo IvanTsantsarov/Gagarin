@@ -192,6 +192,8 @@ private slots:
 
     void on_btnSimulateSelectAll_clicked();
 
+    void on_checkManagerLegend_clicked();
+
 private:
     Ui::MainWindow *ui;
 };
