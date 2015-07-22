@@ -2,7 +2,6 @@
 
 #include "plot.h"
 #include "tools/sql.h"
-#include "tools/qcustomplot.h"
 #include "tools/common.h"
 #include "tools/commongui.h"
 
@@ -10,6 +9,7 @@
 Plot::Plot(QWidget *parentWidget) : mParentWidget(parentWidget)
 {
     mPlot = NULL;
+    mIsLegend = false;
 }
 
 Plot::~Plot()
@@ -51,21 +51,63 @@ QList<QVector<double> > Plot::normVectorList(const QList<QVector<double> >& vl)
     return r;
 }
 
-
-bool Plot::drawBarsGroups(const QList< QVector<double> >& ampl, int seriesCount, float width,
-                          const QList<QBrush> &brushes, const QList<QPen> &pens,
-                          QStringList legendBars, QStringList seriesNames, bool isLegend )
+bool Plot::sortVectorList(QList<QVector<double> > &vl, int index, bool isAscending)
 {
-    if( mPlot )
-        delete mPlot;
+    int vectorsCount = vl.count();
 
-    mPlot = new QCustomPlot(mParentWidget);
-    mParentWidget->layout()->addWidget(mPlot);
+    if( index >= vectorsCount)
+        return false;
 
+    if( vectorsCount < 2)
+        return false;
+
+    int doublesCount = vl[0].count();
+
+    if( doublesCount < 2)
+        return false;
+
+    foreach( QVector<double> v, vl)
+    {
+        if( v.count() != doublesCount)
+            return false;
+    }
+
+    QVector<double> vec = vl[index];
+
+    for( int di = 0; di < doublesCount; di ++)
+    {
+        bool isSwap = false;
+
+        if( isAscending)
+        {
+            if( vec[di] < vec[di+1] )
+                isSwap = true;
+        }else
+        {
+            if( vec[di] > vec[di+1] )
+                isSwap = true;
+        }
+
+        if( isSwap)
+        {
+            foreach( QVector<double> v, vl)
+            {
+                double swap = v[di];
+                v[di] = v[di+1];
+                v[di+1] = swap;
+            }
+        }
+    }
+
+    return true;
+}
+
+bool Plot::redrawBarsGroups()
+{
     QVector<double> datax;
-    QList< QVector<double> > amplNorm = normVectorList(ampl);
+    QList< QVector<double> > amplNorm = normVectorList(mData);
 
-    for( int g = 1; g <= seriesCount; g ++)
+    for( int g = 1; g <= mSeriesCount; g ++)
         datax.append(g);
 
     QCPBarsGroup *barsGroup = new QCPBarsGroup(mPlot);
@@ -76,24 +118,23 @@ bool Plot::drawBarsGroups(const QList< QVector<double> >& ampl, int seriesCount,
     mPlot->yAxis->setLabel("Броя");
 
 
-
     for( int c = 0; c < amplNorm.count(); c ++)
     {
         QCPBars *bars = new QCPBars(mPlot->xAxis, mPlot->yAxis);
         mPlot->addPlottable(bars);
-        bars->setName(legendBars[c]);
+        bars->setName(mLegendBars[c]);
 
         bars->setData(datax, amplNorm[c]);
-        bars->setBrush(brushes[c]);
-        bars->setPen(pens[c]);
-        bars->setWidth(width);
+        bars->setBrush(mBrushes[c]);
+        bars->setPen(mPens[c]);
+        bars->setWidth(mBarsWidth);
 
         bars->setBarsGroup(barsGroup);
 
-        const QVector< double > &v = ampl[c];
+        const QVector< double > &v = mData[c];
         const QVector< double > &vNorm = amplNorm[c];
-        double stepX = width + 0.02;
-        double startX = - stepX * ampl.count() * 0.5;
+        double stepX = mBarsWidth + 0.02;
+        double startX = - stepX * mData.count() * 0.5;
         startX += stepX * 0.5;
 
         for( int l = 0; l < v.count(); l ++)
@@ -104,17 +145,20 @@ bool Plot::drawBarsGroups(const QList< QVector<double> >& ampl, int seriesCount,
             txt->setRotation(90);
             double posx = datax[l] + startX + stepX * c;
             txt->position->setCoords(posx, vNorm[l]);
-            txt->setColor(pens[c].color());
+            txt->setColor(mPens[c].color());
         }
 
     }
 
-    for( int s = 0; s < seriesCount; s ++ )
+    // workers names
+    for( int s = 0; s < mSeriesCount; s ++ )
     {
         QCPItemText* txt = new QCPItemText(mPlot);
-        txt->setText(seriesNames[s]);
-        txt->setPositionAlignment(Qt::AlignTop | Qt::AlignHCenter);
-        txt->position->setCoords(datax[s], amplNorm[0][s] * 0.5 );
+        txt->setText(mSeriesNames[s]);
+        double y = amplNorm[0][s] * 0.5;
+        txt->position->setCoords(datax[s], y );
+        txt->setPositionAlignment(Qt::AlignBottom | Qt::AlignHCenter);
+
         QFont fnt = txt->font();
         fnt.setPixelSize(18);
         txt->setFont( fnt );
@@ -122,13 +166,44 @@ bool Plot::drawBarsGroups(const QList< QVector<double> >& ampl, int seriesCount,
     }
 
     // set legend
-    mPlot->legend->setVisible(isLegend);
+    mPlot->legend->setVisible(mIsLegend);
+    mPlot->legend->setSelectableParts(QCPLegend::spItems);
 
-    // mPlot->setInteractions(QCP::iSelectLegend | QCP::iSelectPlottables | QCP::iSelectItems);
+    mPlot->setInteractions(QCP::iSelectLegend | QCP::iSelectPlottables );
 
     mPlot->rescaleAxes();
     mPlot->yAxis->setRange(0, 1.2);
     mPlot->replot();
+
+
+
+    return true;
+}
+
+bool Plot::drawBarsGroups(const QList< QVector<double> >& data, int seriesCount, float width,
+                          const QList<QBrush> &brushes, const QList<QPen> &pens,
+                          QStringList legendBars, QStringList seriesNames, bool isLegend )
+{
+    if( mPlot )
+        delete mPlot;
+
+    mPlot = new QCustomPlot(mParentWidget);
+    mParentWidget->layout()->addWidget(mPlot);
+
+    mData = data;
+    mBarsWidth = width;
+    mSeriesCount = seriesCount;
+    mBrushes = brushes;
+    mPens = pens;
+    mLegendBars = legendBars;
+    mSeriesNames = seriesNames;
+    mIsLegend = isLegend;
+
+
+    if( !redrawBarsGroups() )
+        return false;
+
+    connect( mPlot->legend, SIGNAL(selectionChanged(QCPLegend::SelectableParts)) , this, SLOT(onLegendSelectionChanged(QCPLegend::SelectableParts)) );
 
     return true;
 }
@@ -137,8 +212,32 @@ void Plot::showLegend(bool isShow)
 {
     if( !mPlot || !mPlot->legend)
         return;
+    mIsLegend = isShow;
     mPlot->legend->setVisible(isShow);
     mPlot->replot();
+}
+
+void Plot::onLegendSelectionChanged(QCPLegend::SelectableParts parts)
+{
+    QList<QCPAbstractLegendItem *> items = mPlot->legend->selectedItems();
+    if( items.count() < 1)
+        return;
+
+    QCPAbstractLegendItem * item = items.first();
+    int index = -1;
+    for( int i = 0; i < mPlot->legend->itemCount(); i ++ )
+    {
+        if( mPlot->legend->item(i) == item )
+        {
+            index = i;
+            break;
+        }
+    }
+
+    if( index == -1)
+        return;
+
+
 }
 
 

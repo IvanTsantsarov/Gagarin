@@ -12,13 +12,14 @@ class QLineEdit;
 class SuggestList;
 class QPrinter;
 class Simulation;
+class Statistics;
 
 namespace Ui {
 class MainWindow;
 }
 
 class Highlighter;
-class Plot;
+
 
 class MainWindow : public QMainWindow
 {
@@ -39,7 +40,7 @@ class MainWindow : public QMainWindow
     Highlighter* mSqlHighlite;
     QLineEdit* mStatusEdit;
     Simulation* mSimulation;
-    Plot* mPlot;
+    Statistics* mStat;
 
 
     void adminSaveTable(bool isAsk);

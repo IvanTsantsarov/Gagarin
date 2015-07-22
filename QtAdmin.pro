@@ -37,7 +37,8 @@ SOURCES += main.cpp\
     tools/qcustomplot.cpp \
     mainwindow_tabmanager.cpp \
     dialogprogress.cpp \
-    plot.cpp
+    plot.cpp \
+    statistics.cpp
 
 HEADERS  += mainwindow.h \
     dialoglogin.h \
@@ -59,7 +60,8 @@ HEADERS  += mainwindow.h \
     simulation.h \
     tools/qcustomplot.h \
     dialogprogress.h \
-    plot.h
+    plot.h \
+    statistics.h
 
 FORMS    += mainwindow.ui \
     dialoglogin.ui \

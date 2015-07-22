@@ -5,8 +5,10 @@
 #include <QBrush>
 #include <QPen>
 
-class QCustomPlot;
+#include "tools/qcustomplot.h"
+
 class SqlResult;
+
 
 class Plot : public QObject
 {
@@ -18,11 +20,24 @@ class Plot : public QObject
     QVector<double> normVector(const QVector<double> &v);
     QList< QVector<double> > normVectorList(const QList<QVector<double> > &vl);
 
+    QList< QVector<double> > mData;
+    double mBarsWidth;
+    int mSeriesCount;
+    QList<QBrush> mBrushes;
+    QList<QPen> mPens;
+    QStringList mLegendBars;
+    QStringList mSeriesNames;
+    bool mIsLegend;
+
+    bool redrawBarsGroups();
+
 public:
     explicit Plot(QWidget* parentWidget);
     ~Plot();
 
-    bool drawBarsGroups(const QList<QVector<double> > &ampl,
+    static bool sortVectorList(QList<QVector<double> > &vl, int index = 0, bool isAscending = false);
+
+    bool drawBarsGroups(const QList<QVector<double> > &data,
                         int seriesCount, float width,
                         const QList<QBrush>& brushes, const QList<QPen>& pens,
                         QStringList legendBars = QStringList(), QStringList seriesNames = QStringList(), bool isLegend = false);
@@ -31,7 +46,8 @@ public:
 
 signals:
 
-public slots:
+private slots:
+    void onLegendSelectionChanged(QCPLegend::SelectableParts parts);
 };
 
 #endif // PLOT_H
