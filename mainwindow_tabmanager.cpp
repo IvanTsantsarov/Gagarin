@@ -100,6 +100,9 @@ void MainWindow::on_btnSimulateSelectAll_clicked()
 
 void MainWindow::on_btnManagerPlot_clicked()
 {
+    QDateTime from = ui->dtManagerFrom->dateTime();
+    QDateTime to = ui->dtManagerTo->dateTime();
+
     if( !ui->radioManagerMachine->isChecked() && !ui->radioManagerWorker->isChecked() )
     {
         CommonGUI::showError("Избери режим на изчертаване!");
@@ -115,10 +118,6 @@ void MainWindow::on_btnManagerPlot_clicked()
             return;
         }
 
-        QDateTime from = ui->dtManagerFrom->dateTime();
-        QDateTime to = ui->dtManagerTo->dateTime();
-
-
         QStringList names;
         QList<int> ids;
 
@@ -127,8 +126,13 @@ void MainWindow::on_btnManagerPlot_clicked()
             ids.append(CommonGUI::tableGetItemData(item).toInt());
             names.append(item->text());
         }
+        bool isLegend = ui->checkManagerLegend->isChecked();
 
-        mStat->plotWorkersProductivitySum(ids, from, to, names, ui->checkManagerLegend->isChecked());
+        if( ui->radioGraphicsProduction->isChecked())
+            mStat->plotWorkersProductivityBars(ids, from, to, names, isLegend);
+        else
+        if( ui->radioGraphicsTrendline->isChecked())
+            mStat->plotWorkersProductivityTrend(ids, from, to, names, isLegend );
     }
 }
 

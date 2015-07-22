@@ -14,7 +14,8 @@ public:
     ~Statistics();
 
     void showPlotLegend(bool isVisible);
-    bool plotWorkersProductivitySum(const QList<int> idList, const QDateTime from, const QDateTime to, const QStringList names, bool isLegend);
+    bool plotWorkersProductivityBars(const QList<int> idList, const QDateTime from, const QDateTime to, const QStringList names, bool isLegend);
+    bool plotWorkersProductivityTrend(const QList<int> idList, const QDateTime from, const QDateTime to, const QStringList names, bool isLegend);
 };
 
 #endif // STATISTICS_H

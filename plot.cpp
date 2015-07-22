@@ -171,13 +171,85 @@ bool Plot::redrawBarsGroups()
 
     mPlot->setInteractions(QCP::iSelectLegend | QCP::iSelectPlottables );
 
+    mPlot->yAxis->setUpperEnding(QCPLineEnding::esSpikeArrow);
+    mPlot->xAxis->setUpperEnding(QCPLineEnding::esSquare);
+
+    mPlot->xAxis->grid()->setVisible(false);
+    mPlot->xAxis->grid()->setSubGridVisible(false);
+    mPlot->yAxis->grid()->setVisible(false);
+    mPlot->yAxis->grid()->setSubGridVisible(false);
+
     mPlot->rescaleAxes();
     mPlot->yAxis->setRange(0, 1.2);
     mPlot->replot();
 
 
-
     return true;
+}
+
+bool Plot::redrawTrends()
+{
+    QVector<double> x1(20), y1(20);
+    QVector<double> x2(100), y2(100);
+    for (int i=0; i<x1.size(); ++i)
+    {
+      x1[i] = i/(double)x1.size()*10;
+      y1[i] = qCos(x1[i]*0.8+qSin(x1[i]*0.16+1.0))*qSin(x1[i]*0.54)+1.4;
+    }
+    for (int i=0; i<x2.size(); ++i)
+    {
+      x2[i] = i/(double)x2.size()*10;
+      y2[i] = qCos(x2[i]*0.85+qSin(x2[i]*0.165+1.1))*qSin(x2[i]*0.50)+1.7;
+    }
+
+
+    // create and configure plottables:
+    QCPGraph *graph1 = mPlot->addGraph();
+    graph1->setData(x1, y1);
+    graph1->setScatterStyle(QCPScatterStyle(QCPScatterStyle::ssCircle, QPen(Qt::black, 1.5), QBrush(Qt::white), 9));
+    graph1->setPen(QPen(QColor(120, 120, 120), 2));
+
+    // move bars above graphs and grid below bars:
+    mPlot->addLayer("abovemain", mPlot->layer("main"), QCustomPlot::limAbove);
+    mPlot->addLayer("belowmain", mPlot->layer("main"), QCustomPlot::limBelow);
+    graph1->setLayer("abovemain");
+    mPlot->xAxis->grid()->setLayer("belowmain");
+    mPlot->yAxis->grid()->setLayer("belowmain");
+
+    // set some pens, brushes and backgrounds:
+    mPlot->xAxis->setBasePen(QPen(Qt::white, 1));
+    mPlot->yAxis->setBasePen(QPen(Qt::white, 1));
+    mPlot->xAxis->setTickPen(QPen(Qt::white, 1));
+    mPlot->yAxis->setTickPen(QPen(Qt::white, 1));
+    mPlot->xAxis->setSubTickPen(QPen(Qt::white, 1));
+    mPlot->yAxis->setSubTickPen(QPen(Qt::white, 1));
+    mPlot->xAxis->setTickLabelColor(Qt::white);
+    mPlot->yAxis->setTickLabelColor(Qt::white);
+    mPlot->xAxis->grid()->setPen(QPen(QColor(140, 140, 140), 1, Qt::DotLine));
+    mPlot->yAxis->grid()->setPen(QPen(QColor(140, 140, 140), 1, Qt::DotLine));
+    mPlot->xAxis->grid()->setSubGridPen(QPen(QColor(80, 80, 80), 1, Qt::DotLine));
+    mPlot->yAxis->grid()->setSubGridPen(QPen(QColor(80, 80, 80), 1, Qt::DotLine));
+    mPlot->xAxis->grid()->setSubGridVisible(true);
+    mPlot->yAxis->grid()->setSubGridVisible(true);
+    mPlot->xAxis->grid()->setZeroLinePen(Qt::NoPen);
+    mPlot->yAxis->grid()->setZeroLinePen(Qt::NoPen);
+    mPlot->xAxis->setUpperEnding(QCPLineEnding::esSpikeArrow);
+    mPlot->yAxis->setUpperEnding(QCPLineEnding::esSpikeArrow);
+    QLinearGradient plotGradient;
+    plotGradient.setStart(0, 0);
+    plotGradient.setFinalStop(0, 350);
+    plotGradient.setColorAt(0, QColor(80, 80, 80));
+    plotGradient.setColorAt(1, QColor(50, 50, 50));
+    mPlot->setBackground(plotGradient);
+    QLinearGradient axisRectGradient;
+    axisRectGradient.setStart(0, 0);
+    axisRectGradient.setFinalStop(0, 350);
+    axisRectGradient.setColorAt(0, QColor(80, 80, 80));
+    axisRectGradient.setColorAt(1, QColor(30, 30, 30));
+    mPlot->axisRect()->setBackground(axisRectGradient);
+
+    mPlot->rescaleAxes();
+    mPlot->yAxis->setRange(0, 2);
 }
 
 bool Plot::drawBarsGroups(const QList< QVector<double> >& data, int seriesCount, float width,
@@ -206,6 +278,26 @@ bool Plot::drawBarsGroups(const QList< QVector<double> >& data, int seriesCount,
     connect( mPlot->legend, SIGNAL(selectionChanged(QCPLegend::SelectableParts)) , this, SLOT(onLegendSelectionChanged(QCPLegend::SelectableParts)) );
 
     return true;
+}
+
+bool Plot::drawTrends(const QList<QVector<double> > &data, const QList<QPen> &pens, QStringList legendBars, bool isLegend)
+{
+    if( mPlot )
+        delete mPlot;
+
+    mPlot = new QCustomPlot(mParentWidget);
+    mParentWidget->layout()->addWidget(mPlot);
+
+    mData = data;
+    mPens = pens;
+    mLegendBars = legendBars;
+    mIsLegend = isLegend;
+
+    if( !redrawTrends() )
+        return false;
+
+    return true;
+
 }
 
 void Plot::showLegend(bool isShow)

@@ -30,6 +30,7 @@ class Plot : public QObject
     bool mIsLegend;
 
     bool redrawBarsGroups();
+    bool redrawTrends();
 
 public:
     explicit Plot(QWidget* parentWidget);
@@ -41,6 +42,10 @@ public:
                         int seriesCount, float width,
                         const QList<QBrush>& brushes, const QList<QPen>& pens,
                         QStringList legendBars = QStringList(), QStringList seriesNames = QStringList(), bool isLegend = false);
+
+    bool drawTrends(const QList<QVector<double> > &data,
+                        const QList<QPen>& pens,
+                        QStringList legendBars = QStringList(), bool isLegend = false);
 
     void showLegend(bool isShow = true);
 
