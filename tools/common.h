@@ -14,15 +14,27 @@
 
 class QMainWindow;
 
+class CommonNotifier
+{
+    friend class Common;
+protected:
+    virtual void onPrint(QString msg) = 0;
+};
+
 class Common
 {
     QFile m_log;
     static bool m_isPrinting;
+    CommonNotifier* mNotifier;
 
     void print(const QString str, bool isTimestamp = false);
 public:
     Common();
     ~Common();
+
+    static Common& getObject();
+
+    void setNotifier(CommonNotifier* notifier){ mNotifier = notifier; }
 
     static void printEmpty(const QString& str);
 

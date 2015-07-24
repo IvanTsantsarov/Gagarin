@@ -1,4 +1,5 @@
 #include <QCryptographicHash>
+#include <QTimer>
 #include "ui_mainwindow.h"
 
 #include "mainwindow.h"
@@ -863,3 +864,9 @@ void MainWindow::on_btnAdminStatistics2_clicked()
                  " FROM pg_statio_user_tables;" );
 }
 
+
+
+QTextEdit* MainWindow::getSystemOutput()
+{
+    return ui->editSystemOutput;
+}

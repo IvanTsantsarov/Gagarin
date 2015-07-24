@@ -21,6 +21,22 @@
 
 MainWindow* gpMainWindow;
 
+class Notifier : public CommonNotifier
+{
+public:
+    Notifier(){}
+
+protected:
+    void onPrint(QString msg)
+    {
+        QTextEdit* edit = gpMainWindow->getSystemOutput();
+        edit->append(msg);
+    }
+};
+
+static Notifier gNotifier;
+
+
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
     mLogin(this),
@@ -28,6 +44,7 @@ MainWindow::MainWindow(QWidget *parent) :
 {
     ui->setupUi(this);
 
+    Common::getObject().setNotifier(&gNotifier);
 
     mStatusEdit = new QLineEdit;
     mStatusEdit->setReadOnly(true);
@@ -398,5 +415,4 @@ void MainWindow::on_tabMain_currentChanged(int )
         fillConfigTables();
     }
 }
-
 

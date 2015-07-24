@@ -13,13 +13,13 @@ class SuggestList;
 class QPrinter;
 class Simulation;
 class Statistics;
+class QTextEdit;
 
 namespace Ui {
 class MainWindow;
 }
 
 class Highlighter;
-
 
 class MainWindow : public QMainWindow
 {
@@ -41,6 +41,7 @@ class MainWindow : public QMainWindow
     QLineEdit* mStatusEdit;
     Simulation* mSimulation;
     Statistics* mStat;
+
 
 
     void adminSaveTable(bool isAsk);
@@ -88,12 +89,16 @@ public:
     void setStatusWarning(QString msg);
 
     bool printTaskList(QPrinter* printer);
+
+    QTextEdit* getSystemOutput();
+
 protected:
     void resizeEvent(QResizeEvent * event);
     void showEvent(QShowEvent * event);
 
 
 private slots:
+
     void printTaskListSlot(QPrinter* printer);
 
     void on_comboMachine_currentIndexChanged(int index);
