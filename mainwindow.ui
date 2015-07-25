@@ -41,7 +41,7 @@
             <item>
              <widget class="QTabWidget" name="tabWidget_4">
               <property name="currentIndex">
-               <number>4</number>
+               <number>2</number>
               </property>
               <widget class="QWidget" name="tabDB">
                <attribute name="title">
@@ -450,6 +450,13 @@
                              <horstretch>0</horstretch>
                              <verstretch>0</verstretch>
                             </sizepolicy>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="editUsersPassGenerate">
+                           <property name="text">
+                            <string>Генерирай</string>
                            </property>
                           </widget>
                          </item>

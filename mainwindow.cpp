@@ -30,6 +30,20 @@ protected:
     void onPrint(QString msg)
     {
         QTextEdit* edit = gpMainWindow->getSystemOutput();
+
+        QColor col = QColor(50, 50, 50);
+
+        if( msg.left(1) == ">")
+            col = QColor(20, 20, 20);
+        else
+        if( msg.left(7) == "Warning")
+            col = QColor(100, 100, 20);
+        else
+        if( msg.left(5) == "Error")
+            col = QColor(150, 50, 50);
+
+        edit->setTextColor(col);
+
         edit->append(msg);
     }
 };
@@ -415,4 +429,5 @@ void MainWindow::on_tabMain_currentChanged(int )
         fillConfigTables();
     }
 }
+
 

@@ -870,3 +870,35 @@ QTextEdit* MainWindow::getSystemOutput()
 {
     return ui->editSystemOutput;
 }
+
+#include "simulation.h"
+
+void MainWindow::on_editUsersPassGenerate_clicked()
+{
+    QString pass;
+
+    if( ui->radioUsersWorkers->isChecked() )
+    {
+        pass.reserve(4);
+        // pin
+        for(int i = 0; i < 4; i ++)
+        {
+            pass.append( i ? Simulation::getRandomIndex('0', '9') : Simulation::getRandomIndex('1', '9') );
+        }
+    }else
+    {
+        pass.reserve(6);
+        // pass
+        for(int i = 0; i < 4; i ++)
+        {
+            pass.append( Simulation::getRandomEvent() ? Simulation::getRandomIndex('A', 'Z') : Simulation::getRandomIndex('a', 'z') );
+        }
+
+        for(int i = 0; i < 2; i ++)
+        {
+            pass.append( Simulation::getRandomIndex('1', '9'));
+        }
+    }
+
+    ui->editUsersPass->setText(pass);
+}

@@ -19,11 +19,6 @@ class Simulation : public QObject
     float mRemains;
     QDateTime mDateTime;
 
-    float getRandomValue( float minValue = 0.0f, int maxValue = 1.0f);
-    int getRandomIndex( int minIndex, int maxIndex);
-    float getValueWithDeviation( float value, float deviationPercents);
-    int getCountWithDeviation( int count, float deviationPercents);
-    bool getRandomEvent(float percentSuccess = 50.0f);
 
     QDateTime incDT(QDateTime &dt, int seconds, float deviationPercents = 0.0f);
     bool incCurrentDT(int seconds, float deviationPercents = 0.0f);
@@ -42,6 +37,13 @@ class Simulation : public QObject
 public:
     explicit Simulation();
     ~Simulation();
+
+    static float getRandomValue( float minValue = 0.0f, int maxValue = 1.0f);
+    static int getRandomIndex( int minIndex, int maxIndex);
+    static float getValueWithDeviation( float value, float deviationPercents);
+    static int getCountWithDeviation( int count, float deviationPercents);
+    static bool getRandomEvent(float percentSuccess = 50.0f);
+
 
     bool run(const int id_machine, const QDateTime from = QDateTime::currentDateTime(), const QDateTime to = QDateTime::currentDateTime());
 

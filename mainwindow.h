@@ -200,6 +200,8 @@ private slots:
 
     void on_checkManagerLegend_clicked();
 
+    void on_editUsersPassGenerate_clicked();
+
 private:
     Ui::MainWindow *ui;
 };
