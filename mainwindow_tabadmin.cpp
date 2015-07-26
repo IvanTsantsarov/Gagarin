@@ -20,6 +20,10 @@ void MainWindow::tabAdmin_init()
     mSqlHighlite = new Highlighter();
     mSqlHighlite->setDocument(ui->editAdminQuerryDB->document());
 
+    QFont fnt = ui->editSystemOutput->font();
+    fnt.setPointSize(12);
+    ui->editSystemOutput->setFont(fnt);
+
 
     QString cmd =
             "SELECT table_name "

@@ -9,6 +9,7 @@
 Plot::Plot(QWidget *parentWidget) : mParentWidget(parentWidget)
 {
     mPlot = NULL;
+    mScrollHor = NULL;
     mIsLegend = false;
 }
 
@@ -50,6 +51,7 @@ QList<QVector<double> > Plot::normVectorList(const QList<QVector<double> >& vl)
 
     return r;
 }
+
 
 bool Plot::sortVectorList(QList<QVector<double> > &vl, int index, bool isAscending)
 {
@@ -179,9 +181,11 @@ bool Plot::redrawBarsGroups()
     mPlot->yAxis->grid()->setVisible(false);
     mPlot->yAxis->grid()->setSubGridVisible(false);
 
-    mPlot->rescaleAxes();
+    //mPlot->rescaleAxes();
     mPlot->yAxis->setRange(0, 1.2);
     mPlot->replot();
+
+    QCPRange range = mPlot->xAxis->range();
 
 
     return true;
@@ -262,6 +266,9 @@ bool Plot::drawBarsGroups(const QList< QVector<double> >& data, int seriesCount,
     mPlot = new QCustomPlot(mParentWidget);
     mParentWidget->layout()->addWidget(mPlot);
 
+    addScroll(seriesCount);
+
+
     mData = data;
     mBarsWidth = width;
     mSeriesCount = seriesCount;
@@ -330,6 +337,41 @@ void Plot::onLegendSelectionChanged(QCPLegend::SelectableParts parts)
         return;
 
 
+}
+
+void Plot::addScroll(int sz)
+{
+    if( mScrollHor )
+        delete mScrollHor;
+
+    mScrollHor = new QScrollBar(Qt::Horizontal, mParentWidget);
+    mScrollHorSz = sz;
+    mParentWidget->layout()->addWidget(mScrollHor);
+
+    mScrollHor->setRange(1, mScrollHorSz * 100);
+
+    connect(mScrollHor, SIGNAL(valueChanged(int)), this, SLOT(horzScrollBarChanged(int)));
+    connect(mPlot->xAxis, SIGNAL(rangeChanged(QCPRange)), this, SLOT(xAxisChanged(QCPRange)));
+}
+
+
+void Plot::horzScrollBarChanged(int value)
+{
+    if( qAbs(mPlot->xAxis->range().lower - (double)value*0.01) >  0.01 )
+    {
+        double rangeSz = mPlot->xAxis->range().size();
+        double minVal = (double)value * 0.01;
+        mPlot->xAxis->setRange(minVal, minVal + rangeSz);
+        mPlot->replot();
+    }
+}
+
+void Plot::xAxisChanged(QCPRange range)
+{
+    /*
+    mScrollHor->setValue(qRound(range.center()*100.0)); // adjust position of scroll bar slider
+    mScrollHor->setPageStep(qRound(range.size()*100.0)); // adjust size of scroll bar slider
+    */
 }
 
 

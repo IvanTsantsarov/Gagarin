@@ -32,19 +32,32 @@ protected:
         QTextEdit* edit = gpMainWindow->getSystemOutput();
 
         QColor col = QColor(50, 50, 50);
+        int removeLen;
 
         if( msg.left(1) == ">")
-            col = QColor(20, 20, 20);
+        {
+            removeLen = 1;
+            col = QColor(80, 80, 80);
+        }
         else
         if( msg.left(7) == "Warning")
-            col = QColor(100, 100, 20);
+        {
+            removeLen = 8;
+            col = QColor(180, 120, 80);
+        }
         else
         if( msg.left(5) == "Error")
-            col = QColor(150, 50, 50);
+        {
+            removeLen = 6;
+            col = QColor(200, 50, 50);
+        }
 
         edit->setTextColor(col);
 
-        edit->append(msg);
+
+        msg = msg.right(msg.length()-removeLen);
+
+        edit->append(QTime::currentTime().toString("[HH:mm:ss]").append(msg));
     }
 };
 
@@ -89,6 +102,10 @@ MainWindow::MainWindow(QWidget *parent) :
     tabAdmin_init();
 
     tabManager_init();
+
+    Common::printInfo("Info text");
+    Common::printWarning("Warning, this is an warning!");
+    Common::printError("Finaly - this is an error!");
 
     // ui->groupTask->setEnabled(false);
 }

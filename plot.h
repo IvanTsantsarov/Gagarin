@@ -16,6 +16,8 @@ class Plot : public QObject
 
     QCustomPlot* mPlot;
     QWidget* mParentWidget;
+    QScrollBar* mScrollHor;
+    int mScrollHorSz;
 
     QVector<double> normVector(const QVector<double> &v);
     QList< QVector<double> > normVectorList(const QList<QVector<double> > &vl);
@@ -28,6 +30,8 @@ class Plot : public QObject
     QStringList mLegendBars;
     QStringList mSeriesNames;
     bool mIsLegend;
+
+    void addScroll(int sz);
 
     bool redrawBarsGroups();
     bool redrawTrends();
@@ -52,7 +56,11 @@ public:
 signals:
 
 private slots:
+
     void onLegendSelectionChanged(QCPLegend::SelectableParts parts);
+
+    void horzScrollBarChanged(int value);
+    void xAxisChanged(QCPRange range);
 };
 
 #endif // PLOT_H
