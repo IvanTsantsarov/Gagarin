@@ -1,14 +1,13 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "simulation.h"
-#include "tools/qcustomplot.h"
+#include "statistics.h"
 #include "tools/commongui.h"
-#include "plot.h"
 
 void MainWindow::tabManager_init()
 {
     mSimulation = new Simulation;
-    mPlot = new Plot(ui->groupManagerPlot);
+    mStat = new Statistics(ui->groupManagerPlot);
 
     ui->dtSimulationFrom->setDateTime(QDateTime::currentDateTime());
     ui->dtSimulationTo->setDateTime(QDateTime::currentDateTime().addDays(1));
@@ -19,8 +18,8 @@ void MainWindow::tabManager_finish()
     delete mSimulation;
     mSimulation = NULL;
 
-    delete mPlot;
-    mPlot = NULL;
+    delete mStat;
+    mStat = NULL;
 }
 
 void MainWindow::on_radioManagerMachine_toggled(bool checked)
@@ -53,6 +52,11 @@ void MainWindow::on_btnSimulate_clicked()
     {
         CommonGUI::showError("Няма избрани машини");
         return;
+    }
+
+    if( CommonGUI::showQuestion("Желаете ли първо да инициалирате базите данни?") )
+    {
+        adminInitDB();
     }
 
     QDateTime from = ui->dtSimulationFrom->dateTime();
@@ -96,6 +100,9 @@ void MainWindow::on_btnSimulateSelectAll_clicked()
 
 void MainWindow::on_btnManagerPlot_clicked()
 {
+    QDateTime from = ui->dtManagerFrom->dateTime();
+    QDateTime to = ui->dtManagerTo->dateTime();
+
     if( !ui->radioManagerMachine->isChecked() && !ui->radioManagerWorker->isChecked() )
     {
         CommonGUI::showError("Избери режим на изчертаване!");
@@ -104,62 +111,28 @@ void MainWindow::on_btnManagerPlot_clicked()
 
     if( ui->radioManagerWorker->isChecked() )
     {
-        QList<QTableWidgetItem*> ls = ui->tableManagerGraphics->selectedItems();
-        if(ls.length() < 1)
+        QList<QTableWidgetItem*> items = ui->tableManagerGraphics->selectedItems();
+        if(items.length() < 1)
         {
             CommonGUI::showError("Няма избрани служители!");
             return;
         }
 
-        QDateTime from = ui->dtManagerFrom->dateTime();
-        QDateTime to = ui->dtManagerTo->dateTime();
+        QStringList names;
+        QList<int> ids;
 
-        QList< QVector<double> > ampl;
-        QVector<double> vals0;
-        QVector<double> vals1;
-        QVector<double> vals2;
-        QVector<double> vals3;
-
-
-        foreach(QTableWidgetItem* item, ls )
+        foreach(QTableWidgetItem* item, items )
         {
-            int id_worker = CommonGUI::tableGetItemData(item).toInt();
-
-            SqlResult rProduction = gpSql->queryFast( QString("SELECT SUM(quantity_out) AS sum_q, SUM(waste_out), SUM(waste_recycled), SUM(control) FROM production WHERE id = %1 AND dt >= ? AND dt <= ? ORDER BY sum_q").arg(id_worker),
-                                                      Sql::ARGS2(from, to) );
-            if( rProduction.isError())
-            {
-                CommonGUI::showError("Грешка при достъпа до базата данни!");
-                return;
-            }
-
-            vals0.append(rProduction.byIndex(0).toDouble());
-            vals1.append(rProduction.byIndex(1).toDouble());
-            vals2.append(rProduction.byIndex(2).toDouble());
-            vals3.append(rProduction.byIndex(3).toDouble());
+            ids.append(CommonGUI::tableGetItemData(item).toInt());
+            names.append(item->text());
         }
+        bool isLegend = ui->checkManagerLegend->isChecked();
 
-        ampl.append(vals0);
-        ampl.append(vals1);
-        ampl.append(vals2);
-        ampl.append(vals3);
-
-        QList<QBrush> brushes;
-        QList<QPen> pens;
-
-        brushes.append(QColor(0, 0, 255, 50));
-        pens.append(QColor(0, 0, 255));
-
-        brushes.append(QColor(180, 00, 120, 50));
-        pens.append(QColor(180, 00, 120));
-
-        brushes.append(QColor(255, 154, 0, 50));
-        pens.append(QColor(255, 154, 0));
-
-        brushes.append(QColor(160, 00, 100, 50));
-        pens.append(QColor(160, 00, 100));
-
-        mPlot->drawBarsGroups( &ampl, 4, 0.15f, brushes, pens );
+        if( ui->radioGraphicsProduction->isChecked())
+            mStat->plotWorkersProductivityBars(ids, from, to, names, isLegend);
+        else
+        if( ui->radioGraphicsTrendline->isChecked())
+            mStat->plotWorkersProductivityTrend(ids, from, to, names, isLegend );
     }
 }
 
@@ -172,4 +145,9 @@ void MainWindow::on_dtSimulationFrom_dateTimeChanged(const QDateTime &dateTime)
 void MainWindow::on_dtSimulationTo_dateTimeChanged(const QDateTime &dateTime)
 {
     ui->dtManagerTo->setDateTime(dateTime);
+}
+
+void MainWindow::on_checkManagerLegend_clicked()
+{
+    mStat->showPlotLegend(ui->checkManagerLegend->isChecked());
 }

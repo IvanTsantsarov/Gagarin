@@ -1,4 +1,5 @@
 #include <QCryptographicHash>
+#include <QTimer>
 #include "ui_mainwindow.h"
 
 #include "mainwindow.h"
@@ -18,6 +19,10 @@ void MainWindow::tabAdmin_init()
 
     mSqlHighlite = new Highlighter();
     mSqlHighlite->setDocument(ui->editAdminQuerryDB->document());
+
+    QFont fnt = ui->editSystemOutput->font();
+    fnt.setPointSize(12);
+    ui->editSystemOutput->setFont(fnt);
 
 
     QString cmd =
@@ -863,3 +868,41 @@ void MainWindow::on_btnAdminStatistics2_clicked()
                  " FROM pg_statio_user_tables;" );
 }
 
+
+
+QTextEdit* MainWindow::getSystemOutput()
+{
+    return ui->editSystemOutput;
+}
+
+#include "simulation.h"
+
+void MainWindow::on_editUsersPassGenerate_clicked()
+{
+    QString pass;
+
+    if( ui->radioUsersWorkers->isChecked() )
+    {
+        pass.reserve(4);
+        // pin
+        for(int i = 0; i < 4; i ++)
+        {
+            pass.append( i ? Simulation::getRandomIndex('0', '9') : Simulation::getRandomIndex('1', '9') );
+        }
+    }else
+    {
+        pass.reserve(6);
+        // pass
+        for(int i = 0; i < 4; i ++)
+        {
+            pass.append( Simulation::getRandomEvent() ? Simulation::getRandomIndex('A', 'Z') : Simulation::getRandomIndex('a', 'z') );
+        }
+
+        for(int i = 0; i < 2; i ++)
+        {
+            pass.append( Simulation::getRandomIndex('1', '9'));
+        }
+    }
+
+    ui->editUsersPass->setText(pass);
+}

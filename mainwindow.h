@@ -12,13 +12,14 @@ class QLineEdit;
 class SuggestList;
 class QPrinter;
 class Simulation;
+class Statistics;
+class QTextEdit;
 
 namespace Ui {
 class MainWindow;
 }
 
 class Highlighter;
-class Plot;
 
 class MainWindow : public QMainWindow
 {
@@ -39,7 +40,8 @@ class MainWindow : public QMainWindow
     Highlighter* mSqlHighlite;
     QLineEdit* mStatusEdit;
     Simulation* mSimulation;
-    Plot* mPlot;
+    Statistics* mStat;
+
 
 
     void adminSaveTable(bool isAsk);
@@ -87,12 +89,16 @@ public:
     void setStatusWarning(QString msg);
 
     bool printTaskList(QPrinter* printer);
+
+    QTextEdit* getSystemOutput();
+
 protected:
     void resizeEvent(QResizeEvent * event);
     void showEvent(QShowEvent * event);
 
 
 private slots:
+
     void printTaskListSlot(QPrinter* printer);
 
     void on_comboMachine_currentIndexChanged(int index);
@@ -191,6 +197,10 @@ private slots:
     void on_btnManagerPlotSelectAll_clicked();
 
     void on_btnSimulateSelectAll_clicked();
+
+    void on_checkManagerLegend_clicked();
+
+    void on_editUsersPassGenerate_clicked();
 
 private:
     Ui::MainWindow *ui;

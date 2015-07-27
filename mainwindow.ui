@@ -454,6 +454,13 @@
                           </widget>
                          </item>
                          <item>
+                          <widget class="QPushButton" name="editUsersPassGenerate">
+                           <property name="text">
+                            <string>Генерирай</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
                           <widget class="QTableWidget" name="tableUsersMachines">
                            <property name="sizePolicy">
                             <sizepolicy hsizetype="Fixed" vsizetype="Expanding">
@@ -687,6 +694,24 @@
                    </item>
                   </layout>
                  </widget>
+                </item>
+               </layout>
+              </widget>
+              <widget class="QWidget" name="tabConsole">
+               <attribute name="title">
+                <string>Системни съобщения</string>
+               </attribute>
+               <layout class="QVBoxLayout" name="verticalLayout_33">
+                <item>
+                 <layout class="QVBoxLayout" name="verticalLayout_32">
+                  <item>
+                   <widget class="QTextEdit" name="editSystemOutput">
+                    <property name="readOnly">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
                 </item>
                </layout>
               </widget>
@@ -1220,6 +1245,13 @@
                       </layout>
                      </item>
                      <item>
+                      <widget class="QCheckBox" name="checkManagerLegend">
+                       <property name="text">
+                        <string>Легенда</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
                       <widget class="QPushButton" name="btnManagerPlotSelectAll">
                        <property name="text">
                         <string>Избери всички</string>
@@ -1249,6 +1281,49 @@
                      <property name="selectionBehavior">
                       <enum>QAbstractItemView::SelectRows</enum>
                      </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QGroupBox" name="groupBox_4">
+                     <property name="title">
+                      <string>Тип графика</string>
+                     </property>
+                     <layout class="QVBoxLayout" name="verticalLayout_31">
+                      <item>
+                       <layout class="QVBoxLayout" name="verticalLayout_24">
+                        <item>
+                         <widget class="QRadioButton" name="radioGraphicsProduction">
+                          <property name="text">
+                           <string>Продукция</string>
+                          </property>
+                          <property name="checked">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QRadioButton" name="radioGraphicsTrendline">
+                          <property name="text">
+                           <string>Тенденции</string>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <spacer name="verticalSpacer_4">
+                          <property name="orientation">
+                           <enum>Qt::Vertical</enum>
+                          </property>
+                          <property name="sizeHint" stdset="0">
+                           <size>
+                            <width>20</width>
+                            <height>40</height>
+                           </size>
+                          </property>
+                         </spacer>
+                        </item>
+                       </layout>
+                      </item>
+                     </layout>
                     </widget>
                    </item>
                    <item>

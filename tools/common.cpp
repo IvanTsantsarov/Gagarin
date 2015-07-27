@@ -23,12 +23,15 @@
 
 Common g_common;
 
+Common& Common::getObject(){ return g_common; }
+
 QString gDateTimeFormat;
 QString gTimeFormat;
 QString gDateFormat;
 
 Common::Common()
 {
+    mNotifier = NULL;
     m_log.setFileName(LOG_FILE);
     m_log.open(QIODevice::WriteOnly);
 }
@@ -60,6 +63,9 @@ void Common::print(const QString str, bool isTimestamp)
 
     m_log.write(all.toLocal8Bit());
     m_log.flush();
+
+    if( mNotifier )
+        mNotifier->onPrint(str);
 
     Common::m_isPrinting = false;
 }

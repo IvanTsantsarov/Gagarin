@@ -70,3 +70,23 @@ do {
         QString workerName = rWorker.byName("name");
         mWorkerId = rWorker.byName("id");
         QString pin = rWorker.byName("pin");
+
+            const QObjectList & cl = bars->children();
+            foreach( QObject obj, cl )
+            {
+                obj.po
+            }
+
+        const QVector< double > &v = ampl[c];
+        const QVector< double > &vNorm = amplNorm[c];
+        double stepX = width;
+        double startX = - stepX * v.count() * 0.5;
+
+        for( int l = 0; l < v.count(); l ++)
+        {
+            QCPItemText* txt = new QCPItemText(mPlot);
+            txt->setPositionAlignment(Qt::AlignBottom | Qt::AlignHCenter);
+            txt->setText(Common::formatInt((int)v[l]));
+            double posx = datax[l];// + startX + stepX * l;
+            txt->position->setCoords(posx, vNorm[l]);
+        }

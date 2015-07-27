@@ -125,18 +125,72 @@ INSERT INTO survey( machine_type, phase, optional, "desc") VALUES( 7, 0, false,'
 INSERT INTO printer("name", ip) VALUES('DCP-7065DN','192.168.0.30');
 
 /****************************************** MACHINES ******************************************/
-INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('1','R706','192.168.0.121', '1', '');
-INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('1','R905','192.168.1.101', '1', '');
-INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('1','R705','192.168.0.103', '1', '');
-INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BOBST 102','192.168.0.104', '1', '');
-INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BOBST 130','192.168.0.105', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('1','R705','192.168.0.121', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('1','R706','192.168.1.101', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('1','R900','192.168.0.103', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','KBA 106','192.168.0.104', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BRAUSSE 2','192.168.0.104', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BRAUSSE 3','192.168.0.104', '1', '');
+
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BOBST 4','192.168.0.104', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BOBST 5','192.168.0.104', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BOBST 6','192.168.0.104', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BOBST 106','192.168.0.104', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BOBST 106 NEW','192.168.0.104', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BRAUSSE HP','192.168.0.104', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','SBL','192.168.0.105', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','BOBST HP','192.168.0.105', '1', '');
+
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','MASTERFOIL HP','192.168.0.105', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','ALPINA 110','192.168.0.105', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','VEGA SIRIO 82','192.168.0.105', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','DIANA PRO 114','192.168.0.105', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','KOHMAN','192.168.0.105', '1', '');
+
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','CUTTER','192.168.0.105', '1', '');
+INSERT INTO machine("type", "name", ip, id_printer, "mac") VALUES('2','HANDWORK','192.168.0.105', '1', '');
 
 /****************************************** WORKERS ******************************************/
-INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('2891','Владимир Иванов','0000', '{1, 2, 3}', 'false');
-INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('1025','Николай Герасимов','0000',  '{1, 2, 3}', 'false');
-INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('1990','Станимир Пеев','0000',  '{2, 3, 4 }', 'false');
-INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('320','Мариян Велев','0000',  '{1, 3}', 'false');
-INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('821','Светозар Петров','0000',  '{2,  4}', 'false');
+/********* PRINTING *********/
+/* R705 */
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('11','ХРИСТО ЗДРАВКОВ','0000',    '{1}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('12','ПЛАМЕН КОШЕВ','0000',       '{1}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('13','КОСТАДИН МИЦАНКОВ','0000',  '{1}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('14','КРАСИМИР МИНКОВ','0000',    '{1}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('15','НИКОЛАЙ ЛАЛОВ','0000',      '{1}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('16','РАДОСЛАВ РОШЛЕВ','0000',    '{1}', 'false');
+
+/* R706 */
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('21','ГЕОРГИ ТОМОВ','0000',   '{2}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('22','СТОЯН ДИМИТРОВ','0000', '{2}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('23','РУМЕН ПУЛЕВ','0000',    '{2}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('24','ИВАН ПАВЛОВ','0000',    '{2}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('25','МАВРИ ВАСИЛЕВ','0000',  '{2}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('26','ГРИГОР ЩЕРЕВ','0000',   '{2}', 'false');
+
+/* R900 */
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('31','АТАНАС АТАНАСОВ','0000',    '{3}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('32','БОРИСЛАВ МИЛАДИНОВ','0000', '{3}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('33','ИВАН ТОНОВ','0000',         '{3}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('34','ТОДОР НИКОЛОВ','0000',      '{3}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('35','ДИМИТЪР ГАНЧЕВ','0000',     '{3}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('36','ДИМИТЪР ШИШКОВ','0000',     '{3}', 'false');
+
+/* KBA 106 */
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('41','ПЕТЪР ПОЛИТОВ','0000',      '{4}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('42','ИЛИЯ ДЖУРОВ','0000',        '{4}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('43','НЕДЯЛКО ЗАПРЯНОВ','0000',   '{4}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('44','АТАНАС РУСЕВ','0000',       '{4}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('45','БОРИС СТАНЕВ','0000',       '{4}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('46','БОЯН СОПАДЖИЕВ','0000',     '{4}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('47','ЯНКО КОСТАДИНОВ','0000',    '{4}', 'false');
+
+/********* HOT PRINT *********/
+/* BOBST 104 */
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('51','НИКОЛА ХРИСТЕВ','0000',    '{5}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('52','КИРИЛ ЧИЛЕВ','0000',       '{5}', 'false');
+INSERT INTO worker(id_internal, "name", pin, machines, is_deleted ) VALUES('53','ВАСИЛ МАРИНОВ','0000',     '{5}', 'false');
+
 
 /****************************************** REASONS FOR INTERRUPT ******************************************/
 INSERT INTO reason( id_machine, "desc" ) VALUES('1','ЛИПСА НА РЕЗЕРВЕН ВАЛЯК');

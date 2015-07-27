@@ -78,7 +78,7 @@ int Simulation::production(bool isSummary, int circulation, float waste_in, floa
 
     gpSql->transactionStart("On new production");
     SqlResult r = gpSql->queryFast("INSERT INTO production(dt, id_task, id_worker, summary, circulacion, waste_in, waste_out, waste_recycled, control, quantity_in, quantity_out, ctrl_msg) VALUES( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
-                                  Sql::ARGS12( mDateTime, mTaskId, mMachineId, isSummary, circulation, waste_in, waste_out, waste_recycled, control, quantity_in, quantity_out, ctrlMessage ) );
+                                  Sql::ARGS12( mDateTime, mTaskId, mWorkerId, isSummary, circulation, waste_in, waste_out, waste_recycled, control, quantity_in, quantity_out, ctrlMessage ) );
 
    if( r.isError() )
    {
@@ -155,6 +155,7 @@ int Simulation::generateTasks(const int id_machine, const QDateTime dt, const QD
     return tasksCount;
 }
 
+
 bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime to)
 {
     mDateTime = from;
@@ -168,8 +169,8 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
     if( rWorkers.isError())
         return false;
     int workersCount = rWorkers.rowsCount();
-    mWorkerId = 1;
-
+    int workerIndex = 0;
+    mWorkerId = rWorkers.byIndex(0, workerIndex).toInt();
 
     QDateTime dtLogin = mDateTime;
 
@@ -196,9 +197,12 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
             // wait for next worker to login
             incCurrentDTMinutes(20, 50);
 
-            mWorkerId ++;
-            if(  mWorkerId > workersCount )
-                mWorkerId = 1;
+            workerIndex ++;
+            if(  workerIndex >= workersCount )
+                workerIndex = 0;
+
+            mWorkerId = rWorkers.byIndex(0, workerIndex).toInt();
+
             if( !log(eLogin))
                 return false;
             dtLogin = mDateTime;
@@ -250,9 +254,9 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
             if( produced > mRemains)
                 produced = mRemains;
 
-            float waste_in = produced * getRandomValue(workerRang*0.1f, workerRang*0.2f);
-            float waste_out = produced * getRandomValue(workerRang*0.2f, workerRang*0.3f);
-            float waste_control = produced * getRandomValue(workerRang*0.2f, workerRang*0.5f);
+            float waste_in = produced * getRandomValue(workerRang*0.01f, workerRang*0.02f);
+            float waste_out = produced * getRandomValue(workerRang*0.01f, workerRang*0.02f);
+            float waste_control = produced * getRandomValue(workerRang*0.01f, workerRang*0.02f);
 
             float producedOut = produced - waste_in;
             production(false, 1, waste_in, waste_out, 0, waste_control, produced, producedOut, controlMsg );
@@ -273,9 +277,9 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
 
         float waste_recycled =  workerRangInv * quantity * getRandomValue(0.01f, 0.02f);
 
-        production(true, 1, 0, 0, waste_recycled);
+        production(true, 1, 0, 0, waste_recycled, 0, 0, 0, controlMsg);
 
-        SqlResult rTaskFinished = gpSql->queryFast("UPDATE task SET status = 1 WHERE id = ?", Sql::ARGS1(mTaskId));
+        SqlResult rTaskFinished = gpSql->queryFast("UPDATE task SET status = 4 WHERE id = ?", Sql::ARGS1(mTaskId));
         if( rTaskFinished.isError())
             return false;
 
