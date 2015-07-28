@@ -351,7 +351,7 @@ void Plot::addScroll(int sz)
     mScrollHor->setRange(1, mScrollHorSz * 100);
 
     connect(mScrollHor, SIGNAL(valueChanged(int)), this, SLOT(horzScrollBarChanged(int)));
-    connect(mPlot->xAxis, SIGNAL(rangeChanged(QCPRange)), this, SLOT(xAxisChanged(QCPRange)));
+//    connect(mPlot->xAxis, SIGNAL(rangeChanged(QCPRange)), this, SLOT(xAxisChanged(QCPRange)));
 }
 
 
@@ -366,12 +366,12 @@ void Plot::horzScrollBarChanged(int value)
     }
 }
 
+/*
 void Plot::xAxisChanged(QCPRange range)
 {
-    /*
+
     mScrollHor->setValue(qRound(range.center()*100.0)); // adjust position of scroll bar slider
     mScrollHor->setPageStep(qRound(range.size()*100.0)); // adjust size of scroll bar slider
-    */
 }
-
+    */
 
