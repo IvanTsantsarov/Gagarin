@@ -19,6 +19,45 @@ Plot::~Plot()
         delete mPlot;
 }
 
+void Plot::addScroll(int sz)
+{
+    if( mScrollHor )
+        delete mScrollHor;
+
+    mScrollHor = new QScrollBar(Qt::Horizontal, mParentWidget);
+    mScrollHorSz = sz;
+    mParentWidget->layout()->addWidget(mScrollHor);
+
+    mScrollHor->setRange(1, mScrollHorSz * 100);
+
+    connect(mScrollHor, SIGNAL(valueChanged(int)), this, SLOT(horzScrollBarChanged(int)));
+    connect(mPlot->xAxis, SIGNAL(rangeChanged(QCPRange)), this, SLOT(xAxisChanged(QCPRange)));
+}
+
+
+void Plot::horzScrollBarChanged(int value)
+{
+    if( qAbs(mPlot->xAxis->range().lower - (double)value*0.01) >  0.01 )
+    {
+        double rangeSz = mPlot->xAxis->range().size();
+        double minVal = (double)value * 0.01;
+        mPlot->xAxis->setRange(minVal, minVal + rangeSz);
+        mPlot->replot();
+    }
+}
+
+void Plot::xAxisChanged(QCPRange range)
+{
+    /*
+    mScrollHor->setValue(qRound(range.center()*100.0)); // adjust position of scroll bar slider
+    mScrollHor->setPageStep(qRound(range.size()*100.0)); // adjust size of scroll bar slider
+    */
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Vectors
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 QVector<double> Plot::normVector(const QVector<double>& v)
 {
     double vmax = 0.0;
@@ -103,6 +142,11 @@ bool Plot::sortVectorList(QList<QVector<double> > &vl, int index, bool isAscendi
 
     return true;
 }
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Bars
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 bool Plot::redrawBarsGroups()
 {
@@ -191,32 +235,73 @@ bool Plot::redrawBarsGroups()
     return true;
 }
 
+bool Plot::drawBarsGroups(const QList< QVector<double> >& data, int seriesCount, float width,
+                          const QList<QBrush> &brushes, const QList<QPen> &pens,
+                          QStringList legendBars, QStringList seriesNames, bool isLegend )
+{
+    if( mPlot )
+        delete mPlot;
+
+    mPlot = new QCustomPlot(mParentWidget);
+    mParentWidget->layout()->addWidget(mPlot);
+
+    addScroll(seriesCount);
+
+
+    mData = data;
+    mBarsWidth = width;
+    mSeriesCount = seriesCount;
+    mBrushes = brushes;
+    mPens = pens;
+    mLegendBars = legendBars;
+    mSeriesNames = seriesNames;
+    mIsLegend = isLegend;
+
+
+    if( !redrawBarsGroups() )
+        return false;
+
+    connect( mPlot->legend, SIGNAL(selectionChanged(QCPLegend::SelectableParts)) , this, SLOT(onLegendSelectionChanged(QCPLegend::SelectableParts)) );
+
+    return true;
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Trends
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 bool Plot::redrawTrends()
 {
-    QVector<double> x1(20), y1(20);
-    QVector<double> x2(100), y2(100);
-    for (int i=0; i<x1.size(); ++i)
-    {
-      x1[i] = i/(double)x1.size()*10;
-      y1[i] = qCos(x1[i]*0.8+qSin(x1[i]*0.16+1.0))*qSin(x1[i]*0.54)+1.4;
-    }
-    for (int i=0; i<x2.size(); ++i)
-    {
-      x2[i] = i/(double)x2.size()*10;
-      y2[i] = qCos(x2[i]*0.85+qSin(x2[i]*0.165+1.1))*qSin(x2[i]*0.50)+1.7;
-    }
+    QVector<double> datax;
+    int countX = mData[0].length();
+    datax.reserve(countX);
 
+    for( int xi = 0; xi < countX; xi ++ )
+        datax.append(xi);
 
-    // create and configure plottables:
-    QCPGraph *graph1 = mPlot->addGraph();
-    graph1->setData(x1, y1);
-    graph1->setScatterStyle(QCPScatterStyle(QCPScatterStyle::ssCircle, QPen(Qt::black, 1.5), QBrush(Qt::white), 9));
-    graph1->setPen(QPen(QColor(120, 120, 120), 2));
-
-    // move bars above graphs and grid below bars:
     mPlot->addLayer("abovemain", mPlot->layer("main"), QCustomPlot::limAbove);
     mPlot->addLayer("belowmain", mPlot->layer("main"), QCustomPlot::limBelow);
-    graph1->setLayer("abovemain");
+
+
+    for( int ti = 0; ti = mData.length(); ti ++ )
+    {
+        // create and configure plottables:
+        QCPGraph *graph = mPlot->addGraph();
+        if( datax.count() != mData[ti].count())
+        {
+            Common::printError( QString("PLot::redrawTrends(): Serie %1 differs in count from others (%2 != %3)!").arg(ti).arg(datax.count()).arg(mData[ti].count()) );
+            return false;
+        }
+
+        graph->setData(datax, mData[ti]);
+        graph->setScatterStyle(QCPScatterStyle(QCPScatterStyle::ssCircle, QPen(Qt::black, 1.5), QBrush(Qt::white), 9));
+        if( mPens.length() )
+            graph->setPen(mPens[ti]);
+
+        graph->setLayer("abovemain");
+    }
+
+    // move bars above graphs and grid below bars:
     mPlot->xAxis->grid()->setLayer("belowmain");
     mPlot->yAxis->grid()->setLayer("belowmain");
 
@@ -254,35 +339,6 @@ bool Plot::redrawTrends()
 
     mPlot->rescaleAxes();
     mPlot->yAxis->setRange(0, 2);
-}
-
-bool Plot::drawBarsGroups(const QList< QVector<double> >& data, int seriesCount, float width,
-                          const QList<QBrush> &brushes, const QList<QPen> &pens,
-                          QStringList legendBars, QStringList seriesNames, bool isLegend )
-{
-    if( mPlot )
-        delete mPlot;
-
-    mPlot = new QCustomPlot(mParentWidget);
-    mParentWidget->layout()->addWidget(mPlot);
-
-    addScroll(seriesCount);
-
-
-    mData = data;
-    mBarsWidth = width;
-    mSeriesCount = seriesCount;
-    mBrushes = brushes;
-    mPens = pens;
-    mLegendBars = legendBars;
-    mSeriesNames = seriesNames;
-    mIsLegend = isLegend;
-
-
-    if( !redrawBarsGroups() )
-        return false;
-
-    connect( mPlot->legend, SIGNAL(selectionChanged(QCPLegend::SelectableParts)) , this, SLOT(onLegendSelectionChanged(QCPLegend::SelectableParts)) );
 
     return true;
 }
@@ -306,6 +362,10 @@ bool Plot::drawTrends(const QList<QVector<double> > &data, const QList<QPen> &pe
     return true;
 
 }
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Legend
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 void Plot::showLegend(bool isShow)
 {
@@ -338,40 +398,4 @@ void Plot::onLegendSelectionChanged(QCPLegend::SelectableParts parts)
 
 
 }
-
-void Plot::addScroll(int sz)
-{
-    if( mScrollHor )
-        delete mScrollHor;
-
-    mScrollHor = new QScrollBar(Qt::Horizontal, mParentWidget);
-    mScrollHorSz = sz;
-    mParentWidget->layout()->addWidget(mScrollHor);
-
-    mScrollHor->setRange(1, mScrollHorSz * 100);
-
-    connect(mScrollHor, SIGNAL(valueChanged(int)), this, SLOT(horzScrollBarChanged(int)));
-    connect(mPlot->xAxis, SIGNAL(rangeChanged(QCPRange)), this, SLOT(xAxisChanged(QCPRange)));
-}
-
-
-void Plot::horzScrollBarChanged(int value)
-{
-    if( qAbs(mPlot->xAxis->range().lower - (double)value*0.01) >  0.01 )
-    {
-        double rangeSz = mPlot->xAxis->range().size();
-        double minVal = (double)value * 0.01;
-        mPlot->xAxis->setRange(minVal, minVal + rangeSz);
-        mPlot->replot();
-    }
-}
-
-void Plot::xAxisChanged(QCPRange range)
-{
-    /*
-    mScrollHor->setValue(qRound(range.center()*100.0)); // adjust position of scroll bar slider
-    mScrollHor->setPageStep(qRound(range.size()*100.0)); // adjust size of scroll bar slider
-    */
-}
-
 
