@@ -11,6 +11,8 @@ void MainWindow::tabManager_init()
 
     ui->dtSimulationFrom->setDateTime(QDateTime::currentDateTime());
     ui->dtSimulationTo->setDateTime(QDateTime::currentDateTime().addDays(1));
+
+    mPlotSelectAll = mSimulateSelectAll = false;
 }
 
 void MainWindow::tabManager_finish()
@@ -90,12 +92,33 @@ void MainWindow::on_btnSimulate_clicked()
 
 void MainWindow::on_btnManagerPlotSelectAll_clicked()
 {
-    ui->tableManagerGraphics->selectAll();
+    mPlotSelectAll = !mPlotSelectAll;
+
+    if( mPlotSelectAll )
+    {
+        ui->tableManagerGraphics->selectAll();
+        ui->btnManagerPlotSelectAll->setText("Премахни селекцията");
+    }
+    else
+    {
+        ui->tableManagerGraphics->clearSelection();
+        ui->btnManagerPlotSelectAll->setText("Избери всички");
+    }
 }
 
 void MainWindow::on_btnSimulateSelectAll_clicked()
 {
-    ui->tableSimulationMachines->selectAll();
+    mSimulateSelectAll = !mSimulateSelectAll;
+    if( mSimulateSelectAll)
+    {
+        ui->tableSimulationMachines->selectAll();
+        ui->btnSimulateSelectAll->setText("Премахни селекцията");
+    }
+    else
+    {
+        ui->tableSimulationMachines->clearSelection();
+        ui->btnSimulateSelectAll->setText("Избери всички");
+    }
 }
 
 void MainWindow::on_btnManagerPlot_clicked()
@@ -150,4 +173,16 @@ void MainWindow::on_dtSimulationTo_dateTimeChanged(const QDateTime &dateTime)
 void MainWindow::on_checkManagerLegend_clicked()
 {
     mStat->showPlotLegend(ui->checkManagerLegend->isChecked());
+}
+
+void MainWindow::on_radioGraphicsProduction_toggled(bool checked)
+{
+    ui->tableManagerGraphics->clearSelection();
+
+    if( checked )
+        ui->tableManagerGraphics->setSelectionMode(QAbstractItemView::MultiSelection);
+    else
+        ui->tableManagerGraphics->setSelectionMode(QAbstractItemView::SingleSelection);
+
+    ui->btnManagerPlotSelectAll->setEnabled(checked);
 }

@@ -90,3 +90,9 @@ do {
             double posx = datax[l];// + startX + stepX * l;
             txt->position->setCoords(posx, vNorm[l]);
         }
+
+        if( datax.count() != amplNorm[ti].count())
+        {
+            Common::printError( QString("PLot::redrawTrends(): Serie %1 differs in count from others (%2 != %3)!").arg(ti).arg(datax.count()).arg(mData[ti].count()) );
+            return false;
+        }

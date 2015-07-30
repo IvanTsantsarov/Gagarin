@@ -10,6 +10,13 @@
 class SqlResult;
 
 
+
+struct PlotVectorDT
+{
+    QList< QVector<double> > v;
+    QVector<QDateTime> dt;
+};
+
 class Plot : public QObject
 {
     Q_OBJECT
@@ -23,18 +30,20 @@ class Plot : public QObject
     QList< QVector<double> > normVectorList(const QList<QVector<double> > &vl);
 
     QList< QVector<double> > mData;
+    PlotVectorDT mDataDT;
+
     double mBarsWidth;
     int mSeriesCount;
     QList<QBrush> mBrushes;
     QList<QPen> mPens;
-    QStringList mLegendBars;
+    QStringList mLegendNames;
     QStringList mSeriesNames;
     bool mIsLegend;
 
     void addScroll(int sz);
 
     bool redrawBarsGroups();
-    bool redrawTrends();
+    bool redrawTrendsDT();
 
 public:
     explicit Plot(QWidget* parentWidget);
@@ -42,14 +51,16 @@ public:
 
     static bool sortVectorList(QList<QVector<double> > &vl, int index = 0, bool isAscending = false);
 
+    void clearPlot();
+
     bool drawBarsGroups(const QList<QVector<double> > &data,
                         int seriesCount, float width,
                         const QList<QBrush>& brushes, const QList<QPen>& pens,
-                        QStringList legendBars = QStringList(), QStringList seriesNames = QStringList(), bool isLegend = false);
+                        QStringList legendNames = QStringList(), QStringList seriesNames = QStringList(), bool isLegend = false);
 
-    bool drawTrends(const QList<QVector<double> > &data,
+    bool drawTrendsDT(const PlotVectorDT &data,
                         const QList<QPen>& pens,
-                        QStringList legendBars = QStringList(), bool isLegend = false);
+                        QStringList legendNames = QStringList(), bool isLegend = false);
 
     void showLegend(bool isShow = true);
 

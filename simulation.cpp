@@ -244,6 +244,13 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
 
         int controlMsg = getRandomIndex(1000, 9999);
 
+        float waste_in_all = 0.0f;
+        float waste_out_all = 0.0f;
+        float waste_control_all = 0.0f;
+
+        float produced_all = 0.0f;
+
+
         // do production
         while( mRemains > 0 )
         {
@@ -258,7 +265,12 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
             float waste_out = produced * getRandomValue(workerRang*0.01f, workerRang*0.02f);
             float waste_control = produced * getRandomValue(workerRang*0.01f, workerRang*0.02f);
 
+            waste_in_all += waste_in;
+            waste_out_all += waste_out;
+            waste_control += waste_control;
+
             float producedOut = produced - waste_in;
+            produced_all += produced;
             production(false, 1, waste_in, waste_out, 0, waste_control, produced, producedOut, controlMsg );
 
             // check for interrupt
@@ -277,7 +289,8 @@ bool Simulation::run(const int id_machine, const QDateTime from, const QDateTime
 
         float waste_recycled =  workerRangInv * quantity * getRandomValue(0.01f, 0.02f);
 
-        production(true, 1, 0, 0, waste_recycled, 0, 0, 0, controlMsg);
+        float produced_out = produced_all - waste_in_all - waste_out_all - waste_control_all - waste_recycled;
+        production(true, 1, waste_in_all, waste_out_all , waste_recycled, waste_control_all, produced_all, produced_out, controlMsg);
 
         SqlResult rTaskFinished = gpSql->queryFast("UPDATE task SET status = 4 WHERE id = ?", Sql::ARGS1(mTaskId));
         if( rTaskFinished.isError())

@@ -42,6 +42,7 @@ class MainWindow : public QMainWindow
     Simulation* mSimulation;
     Statistics* mStat;
 
+    bool mPlotSelectAll, mSimulateSelectAll;
 
 
     void adminSaveTable(bool isAsk);
@@ -201,6 +202,8 @@ private slots:
     void on_checkManagerLegend_clicked();
 
     void on_editUsersPassGenerate_clicked();
+
+    void on_radioGraphicsProduction_toggled(bool checked);
 
 private:
     Ui::MainWindow *ui;

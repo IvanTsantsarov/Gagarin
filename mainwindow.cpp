@@ -93,8 +93,6 @@ MainWindow::MainWindow(QWidget *parent) :
         return;
     }
 
-    adminInitDB();
-
     login();
 
     tabConfig_init();
@@ -102,10 +100,6 @@ MainWindow::MainWindow(QWidget *parent) :
     tabAdmin_init();
 
     tabManager_init();
-
-    Common::printInfo("Info text");
-    Common::printWarning("Warning, this is an warning!");
-    Common::printError("Finaly - this is an error!");
 
     // ui->groupTask->setEnabled(false);
 }
@@ -446,5 +440,4 @@ void MainWindow::on_tabMain_currentChanged(int )
         fillConfigTables();
     }
 }
-
 
