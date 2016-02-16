@@ -38,7 +38,8 @@ SOURCES += main.cpp\
     mainwindow_tabmanager.cpp \
     dialogprogress.cpp \
     plot.cpp \
-    statistics.cpp
+    statistics.cpp \
+    mainwindow_tabchat.cpp
 
 HEADERS  += mainwindow.h \
     dialoglogin.h \

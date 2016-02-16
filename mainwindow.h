@@ -205,6 +205,10 @@ private slots:
 
     void on_radioGraphicsProduction_toggled(bool checked);
 
+    void on_btnChatSend_clicked();
+
+    void on_editChatMsg_textChanged();
+
 private:
     Ui::MainWindow *ui;
 };

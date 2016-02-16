@@ -170,8 +170,11 @@ bool MainWindow::login()
             ui->tabMain->insertTab(0, ui->tabAdmin, "Админ");
             ui->tabMain->insertTab(1, ui->tabConfig, "Конфиг");
             ui->tabMain->insertTab(2, ui->tabManager, "Мениджър");
+            ui->tabMain->insertTab(3, ui->tabChat, "Съобщения");
         return true;
     }
+
+
 
     if( tab)
     {

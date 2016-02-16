@@ -59,6 +59,14 @@ struct RowStruct
         items.append(rsi);
     }
 
+    void insert(int pos, QVariant item, bool isFormat = false) {
+        RowStructItem rsi;
+        rsi.item = item;
+        rsi.isFormat = isFormat;
+        items.insert(pos, rsi);
+    }
+
+
     void appendData(QVariant value)
     {
         data.append(value);
