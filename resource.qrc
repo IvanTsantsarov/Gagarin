@@ -5,5 +5,7 @@
         <file>etc/db/fill.sql</file>
         <file>etc/db/init.sql</file>
         <file>etc/db/keywords.txt</file>
+        <file>etc/images/offline.png</file>
+        <file>etc/images/online.png</file>
     </qresource>
 </RCC>

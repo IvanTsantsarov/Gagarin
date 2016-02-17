@@ -1562,7 +1562,7 @@
                 <item>
                  <widget class="QLabel" name="label_27">
                   <property name="text">
-                   <string>Служители</string>
+                   <string>Машини</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignCenter</set>

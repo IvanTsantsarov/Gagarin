@@ -101,6 +101,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
     tabManager_init();
 
+    tabChat_init();
+
     // ui->groupTask->setEnabled(false);
 }
 

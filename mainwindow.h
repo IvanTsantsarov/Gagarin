@@ -14,6 +14,7 @@ class QPrinter;
 class Simulation;
 class Statistics;
 class QTextEdit;
+class QTimer;
 
 namespace Ui {
 class MainWindow;
@@ -41,6 +42,7 @@ class MainWindow : public QMainWindow
     QLineEdit* mStatusEdit;
     Simulation* mSimulation;
     Statistics* mStat;
+    QTimer* mTimerChat;
 
     bool mPlotSelectAll, mSimulateSelectAll;
 
@@ -63,6 +65,7 @@ class MainWindow : public QMainWindow
     void tabAdmin_init();
     void tabConfig_init();
     void tabManager_init();
+    void tabChat_init();
 
     void tabManager_finish();
 
@@ -83,7 +86,6 @@ public:
     bool login();
     void logout();
 
-
     void setStatusInfo(QString msg);
     void setStatusError(QString msg);
     void setStatusSuccess(QString msg);
@@ -101,6 +103,8 @@ protected:
 private slots:
 
     void printTaskListSlot(QPrinter* printer);
+
+    void updateChat();
 
     void on_comboMachine_currentIndexChanged(int index);
 
