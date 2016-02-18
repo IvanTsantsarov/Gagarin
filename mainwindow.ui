@@ -1558,7 +1558,13 @@
                  </layout>
                 </item>
                 <item>
-                 <widget class="QListWidget" name="listChat"/>
+                 <widget class="QListWidget" name="listChat">
+                  <property name="font">
+                   <font>
+                    <pointsize>12</pointsize>
+                   </font>
+                  </property>
+                 </widget>
                 </item>
                 <item>
                  <layout class="QHBoxLayout" name="horizontalLayout_25">

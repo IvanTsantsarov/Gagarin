@@ -18,6 +18,8 @@ DROP TABLE IF EXISTS event CASCADE;
 DROP TABLE IF EXISTS log CASCADE;
 DROP TABLE IF EXISTS production CASCADE;
 DROP TABLE IF EXISTS survey CASCADE;
+DROP TABLE IF EXISTS chat CASCADE;
+
 
 CREATE TABLE os
 (
@@ -95,6 +97,7 @@ CREATE TABLE machine
   ip character varying(15),
   id_printer int,
   "mac" character varying(20),
+  worker_id integer DEFAULT 0,
   CONSTRAINT pkey_machine PRIMARY KEY (id)
 );
 
@@ -220,4 +223,16 @@ CREATE TABLE survey
 );
 
 
-
+CREATE TABLE chat
+(
+  id serial NOT NULL,
+  status integer,
+  machine_id integer,
+  worker_id integer,
+  sender text,
+  time_send timestamp without time zone,
+  text_send text,
+  time_replied timestamp without time zone,
+  text_replied text,
+  CONSTRAINT pkey_chat PRIMARY KEY (id)
+)

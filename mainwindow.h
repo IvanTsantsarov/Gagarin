@@ -102,6 +102,7 @@ protected:
     void updateChatHistory();
     void updateChatNameAndSend();
     void addChatItem(QString text_send, QString text_reply, int message_id);
+    void addChatItemDate(QDate date);
 
 private slots:
 
@@ -219,6 +220,8 @@ private slots:
     void on_listChatWorkers_currentRowChanged(int);
 
     void on_btnChatName_clicked();
+
+    void on_comboChatHistory_currentIndexChanged(int);
 
 private:
     Ui::MainWindow *ui;
