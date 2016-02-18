@@ -55,6 +55,7 @@ UserType DialogLogin::login(QString name, QString pass)
     }
 
     mUserType = (UserType)r.byIndex(0).toInt();
+    mUserName = name;
     return mUserType;
 }
 

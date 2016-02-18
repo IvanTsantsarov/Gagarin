@@ -99,6 +99,8 @@ protected:
     void resizeEvent(QResizeEvent * event);
     void showEvent(QShowEvent * event);
 
+    void updateChatHistory();
+    void updateChatNameAndSend();
 
 private slots:
 
@@ -212,6 +214,10 @@ private slots:
     void on_btnChatSend_clicked();
 
     void on_editChatMsg_textChanged();
+
+    void on_listChatWorkers_currentRowChanged(int);
+
+    void on_btnChatName_clicked();
 
 private:
     Ui::MainWindow *ui;

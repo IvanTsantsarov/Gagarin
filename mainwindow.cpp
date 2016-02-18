@@ -446,3 +446,10 @@ void MainWindow::on_tabMain_currentChanged(int )
     }
 }
 
+
+
+void MainWindow::on_btnChatName_clicked()
+{
+    if( ui->listChatWorkers->currentItem() )
+        ui->editChatMsg->insertPlainText(ui->listChatWorkers->currentItem()->data(Qt::UserRole+2).toString());
+}

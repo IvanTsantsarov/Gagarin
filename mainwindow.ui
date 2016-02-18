@@ -1486,6 +1486,78 @@
               <item>
                <layout class="QVBoxLayout" name="verticalLayout_37">
                 <item>
+                 <layout class="QHBoxLayout" name="horizontalLayout_26">
+                  <item>
+                   <widget class="QLabel" name="labelChatName">
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+                      <horstretch>0</horstretch>
+                      <verstretch>0</verstretch>
+                     </sizepolicy>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <weight>75</weight>
+                      <bold>true</bold>
+                     </font>
+                    </property>
+                    <property name="text">
+                     <string/>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="label_30">
+                    <property name="text">
+                     <string>История:</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QComboBox" name="comboChatHistory">
+                    <item>
+                     <property name="text">
+                      <string>Ден</string>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Седмица</string>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Месец</string>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>3 Месеца</string>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>6 Месеца</string>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>Година</string>
+                     </property>
+                    </item>
+                    <item>
+                     <property name="text">
+                      <string>От началото</string>
+                     </property>
+                    </item>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
                  <widget class="QTextEdit" name="editChat">
                   <property name="focusPolicy">
                    <enum>Qt::NoFocus</enum>
@@ -1532,12 +1604,15 @@
                      </widget>
                     </item>
                     <item>
-                     <widget class="QPushButton" name="pushButton_2">
+                     <widget class="QPushButton" name="btnChatName">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
                       <property name="focusPolicy">
                        <enum>Qt::NoFocus</enum>
                       </property>
                       <property name="text">
-                       <string>Картинки</string>
+                       <string>Име</string>
                       </property>
                      </widget>
                     </item>

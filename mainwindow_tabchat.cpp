@@ -31,10 +31,12 @@ void MainWindow::updateChat()
         QString itemText;
 
         QIcon icon;
+        QString worker_name;
         if( worker_id > 0)
         {
+            worker_name = rMachines.byName("worker_name").toString();
             icon = iconOnline;
-            itemText = QString("%1 (%2)").arg(rMachines.byName("name").toString()).arg(rMachines.byName("worker_name").toString());
+            itemText = QString("%1 (%2)").arg(rMachines.byName("name").toString()).arg(worker_name);
         }else
         {
              icon = iconOffline;
@@ -54,13 +56,30 @@ void MainWindow::updateChat()
             if( item->text() != itemText )
                 item->setText(itemText);
         }
+
+        item->setData(Qt::UserRole + 1, worker_id);
+        item->setData(Qt::UserRole + 2, worker_name);
     }while(rMachines.next());
+
+    updateChatNameAndSend();
+}
+
+void MainWindow::updateChatNameAndSend()
+{
+    QListWidgetItem *item = ui->listChatWorkers->currentItem();
+    ui->btnChatSend->setEnabled(!ui->editChatMsg->toPlainText().trimmed().isEmpty() && item );
+    ui->btnChatName->setEnabled(item && item->data(Qt::UserRole+1).toInt());
+
+    if( ui->btnChatName->isEnabled() )
+        ui->labelChatName->setText(item->data(Qt::UserRole+2).toString());
+    else
+        ui->labelChatName->setText("");
 }
 
 void MainWindow::on_editChatMsg_textChanged()
 {
     QString str = ui->editChatMsg->toPlainText().trimmed();
-    if( str.isEmpty() )
+    if( str.isEmpty() || (ui->listChatWorkers->currentItem() == NULL) )
     {
         ui->btnChatSend->setEnabled(false);
         return;
@@ -77,6 +96,34 @@ void MainWindow::on_editChatMsg_textChanged()
 
 }
 
+void MainWindow::on_listChatWorkers_currentRowChanged(int )
+{
+    updateChatNameAndSend();
+    updateChatHistory();
+}
+
+void MainWindow::updateChatHistory()
+{
+    ui->editChat->clear();
+    // fill history
+    QDateTime tmEnd = QDateTime::currentDateTime();
+    QDateTime tmStart;
+
+    switch(ui->comboChatHistory->currentIndex())
+    {
+    case 0: tmStart = tmEnd.addDays(-1); break;
+    case 1: tmStart = tmEnd.addDays(-7); break;
+    case 2: tmStart = tmEnd.addMonths(-1); break;
+    case 3: tmStart = tmEnd.addMonths(-3); break;
+    case 4: tmStart = tmEnd.addMonths(-6); break;
+    case 5: tmStart = tmEnd.addYears(-1); break;
+    default:
+        tmStart = QDateTime::fromMSecsSinceEpoch(0); // 01.01.1970 - Thursday ;)
+    }
+
+    // todo update chat
+}
+
 
 void MainWindow::on_btnChatSend_clicked()
 {
@@ -89,14 +136,13 @@ void MainWindow::on_btnChatSend_clicked()
         return;
 
     QString strFull = QString("%1 %2").arg(QDateTime::currentDateTime().toString("[hh:mm:ss]")).arg(str);
-    SqlResult rWorker = gpSql->queryFast("SELECT worker_id FROM machine WHERE id=", Sql::ARGS1(item->data(Qt::UserRole).toInt()));
-    int worker_id = rWorker.byName("worker_id").toInt();
 
     // TODO: add current worker id in machine table
-    SqlResult r = gpSql->queryFast("INSERT INTO(machine_id, when, text, worker_id, status) chat VALUES(?, current_timestamp(), ?, ?, 0",
-                                   Sql::ARGS3(item->data(Qt::UserRole).toInt(), str,  worker_id));
+    SqlResult r = gpSql->queryFast("INSERT INTO chat(machine_id, worker_id, status, time_send, text, sender) VALUES(?, ?, 0, current_timestamp, ?, ?)",
+                                   Sql::ARGS4(item->data(Qt::UserRole).toInt(), item->data(Qt::UserRole + 1).toInt(), str, mLogin.getUserName()));
     if( r.isError() )
     {
+        CommonGUI::showError("Грешка при изпращане на съобщението!");
         return;
     }
 

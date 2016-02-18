@@ -13,6 +13,7 @@ class DialogLogin : public QDialog
     Q_OBJECT
 
     UserType mUserType;
+    QString mUserName;
 
 public:
     explicit DialogLogin(QWidget *parent = 0);
@@ -23,6 +24,8 @@ public:
     UserType getUserType(){ return mUserType; }
     bool isLogged(){ return mUserType != uNobody; }
     void logout();
+
+    QString getUserName(){ return mUserName; }
 
 
 private slots:
