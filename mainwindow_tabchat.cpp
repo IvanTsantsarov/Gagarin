@@ -26,8 +26,9 @@ void MainWindow::updateChat()
     int index = 0;
     do
     {
-        int id = rMachines.byName("id").toInt();
         int worker_id = rMachines.byName("worker_id").toInt();
+        int machine_id = rMachines.byName("id").toInt();
+
         QString itemText;
 
         QIcon icon;
@@ -47,7 +48,7 @@ void MainWindow::updateChat()
         if( isFirstTime )
         {
             item = new QListWidgetItem(icon, itemText, ui->listChatWorkers);
-            item->setData(Qt::UserRole, id);
+            item->setData(Qt::UserRole, machine_id);
             ui->listChatWorkers->addItem(item);
         }else
         {
@@ -62,6 +63,40 @@ void MainWindow::updateChat()
     }while(rMachines.next());
 
     updateChatNameAndSend();
+
+
+    QListWidgetItem *item = ui->listChatWorkers->currentItem();
+    if( !item)
+        return;
+
+    int machine_id = item->data(Qt::UserRole).toInt();
+    int worker_id = item->data(Qt::UserRole+1).toInt();
+
+    SqlResult r = gpSql->queryFast("SELECT id, text_replied, time_replied FROM chat "
+                                   "WHERE status=2 AND worker_id=? AND machine_id=? ORDER BY id",
+                                   Sql::ARGS2(worker_id, machine_id) );
+    if( r.isError() || !r.rowsCount() )
+        return;
+
+    QStringList listRepliedMsg;
+    do
+    {
+        int message_id = r.byName("id").toInt();
+
+        for( int row = 0; row < ui->listChat->count(); row++)
+        {
+            if( ui->listChat->item(row)->data(Qt::UserRole).toInt() == message_id )
+            {
+                QString fullReply = QString("%1 %2").arg(QDateTime::currentDateTime().toString("[hh:mm:ss]")).arg(r.byName("text_replied").toString());
+                ui->listChat->item(row+1)->setText(fullReply);
+                listRepliedMsg.append(QString::number(message_id));
+            }
+        }
+    }while(r.next());
+
+
+    gpSql->queryFast( QString("UPDATE chat SET status=3 WHERE id IN (%1)").arg(listRepliedMsg.join(',')) );
+
 }
 
 void MainWindow::updateChatNameAndSend()
@@ -104,7 +139,12 @@ void MainWindow::on_listChatWorkers_currentRowChanged(int )
 
 void MainWindow::updateChatHistory()
 {
-    ui->editChat->clear();
+    ui->listChat->clear();
+
+    QListWidgetItem *item = ui->listChatWorkers->currentItem();
+    if( !item)
+        return;
+
     // fill history
     QDateTime tmEnd = QDateTime::currentDateTime();
     QDateTime tmStart;
@@ -121,9 +161,26 @@ void MainWindow::updateChatHistory()
         tmStart = QDateTime::fromMSecsSinceEpoch(0); // 01.01.1970 - Thursday ;)
     }
 
-    // todo update chat
+    int machine_id = item->data(Qt::UserRole).toInt();
+    int worker_id = item->data(Qt::UserRole+1).toInt();
+
+    SqlResult r = gpSql->queryFast("SELECT id, text_replied, time_replied FROM chat "
+                                   "WHERE status=2 AND worker_id=? AND machine_id=? ORDER BY id",
+                                   Sql::ARGS2(worker_id, machine_id) );
+    if( r.isError() || !r.rowsCount() )
+        return;
 }
 
+void MainWindow::addChatItem(QString text_send, QString text_reply, int message_id)
+{
+    QListWidgetItem* item = new QListWidgetItem(text_send);
+    item->setData(Qt::UserRole, message_id);
+    ui->listChat->addItem(item);
+
+    item = new QListWidgetItem(text_reply);
+    item->setData(Qt::UserRole, message_id);
+    ui->listChat->addItem(item);
+}
 
 void MainWindow::on_btnChatSend_clicked()
 {
@@ -135,17 +192,20 @@ void MainWindow::on_btnChatSend_clicked()
     if( str.isEmpty() )
         return;
 
-    QString strFull = QString("%1 %2").arg(QDateTime::currentDateTime().toString("[hh:mm:ss]")).arg(str);
-
     // TODO: add current worker id in machine table
-    SqlResult r = gpSql->queryFast("INSERT INTO chat(machine_id, worker_id, status, time_send, text, sender) VALUES(?, ?, 0, current_timestamp, ?, ?)",
-                                   Sql::ARGS4(item->data(Qt::UserRole).toInt(), item->data(Qt::UserRole + 1).toInt(), str, mLogin.getUserName()));
+    SqlResult r = gpSql->queryFast("INSERT INTO chat(status, machine_id, worker_id, sender, time_send, text_send)"
+                                        "VALUES(0, ?, ?, ?, current_timestamp, ?) RETURNING id",
+                                   Sql::ARGS4(item->data(Qt::UserRole).toInt(), item->data(Qt::UserRole + 1).toInt(), mLogin.getUserName(), str));
     if( r.isError() )
     {
         CommonGUI::showError("Грешка при изпращане на съобщението!");
         return;
     }
 
-    ui->editChat->append(strFull);
+    int message_id = r.byName("id").toInt();
+
+    QString strSend = QString("%1 %2").arg(QDateTime::currentDateTime().toString("[hh:mm:ss]")).arg(str);
+    addChatItem( strSend, "<Изчакване на отговор...>", message_id );
+
     ui->editChatMsg->clear();
 }

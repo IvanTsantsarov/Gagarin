@@ -101,6 +101,7 @@ protected:
 
     void updateChatHistory();
     void updateChatNameAndSend();
+    void addChatItem(QString text_send, QString text_reply, int message_id);
 
 private slots:
 

@@ -1558,14 +1558,7 @@
                  </layout>
                 </item>
                 <item>
-                 <widget class="QTextEdit" name="editChat">
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="readOnly">
-                   <bool>true</bool>
-                  </property>
-                 </widget>
+                 <widget class="QListWidget" name="listChat"/>
                 </item>
                 <item>
                  <layout class="QHBoxLayout" name="horizontalLayout_25">
