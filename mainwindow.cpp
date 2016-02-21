@@ -93,7 +93,12 @@ MainWindow::MainWindow(QWidget *parent) :
         return;
     }
 
-    login();
+    if( !login())
+    {
+        // cancel login
+        exit(2);
+        return;
+    }
 
     tabConfig_init();
 
