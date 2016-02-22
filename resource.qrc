@@ -7,5 +7,6 @@
         <file>etc/db/keywords.txt</file>
         <file>etc/images/offline.png</file>
         <file>etc/images/online.png</file>
+        <file>etc/boot/uEnv.txt</file>
     </qresource>
 </RCC>

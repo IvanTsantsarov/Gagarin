@@ -185,8 +185,6 @@ private slots:
 
     void on_tableMachinesMachines_currentCellChanged(int currentRow, int currentColumn, int, int);
 
-    void on_pushButton_clicked();
-
     void on_btnAdminStatistics1_clicked();
 
     void on_btnAdminStatistics2_clicked();
@@ -222,6 +220,10 @@ private slots:
     void on_btnChatName_clicked();
 
     void on_comboChatHistory_currentIndexChanged(int);
+
+    void on_btnAdminRefreshDB_clicked();
+
+    void on_btnAdminInitKioskImage_clicked();
 
 private:
     Ui::MainWindow *ui;

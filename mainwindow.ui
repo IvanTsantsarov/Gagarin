@@ -24,7 +24,7 @@
       <item>
        <widget class="QTabWidget" name="tabMain">
         <property name="currentIndex">
-         <number>4</number>
+         <number>1</number>
         </property>
         <widget class="QWidget" name="tabNobody">
          <attribute name="title">
@@ -253,29 +253,43 @@
                    <item>
                     <layout class="QHBoxLayout" name="horizontalLayout_16">
                      <item>
-                      <widget class="QTableWidget" name="tableMachinesMachines">
-                       <property name="selectionMode">
-                        <enum>QAbstractItemView::SingleSelection</enum>
-                       </property>
-                       <property name="selectionBehavior">
-                        <enum>QAbstractItemView::SelectRows</enum>
-                       </property>
-                       <column>
-                        <property name="text">
-                         <string>Машина</string>
-                        </property>
-                       </column>
-                       <column>
-                        <property name="text">
-                         <string>Таблет IP</string>
-                        </property>
-                       </column>
-                       <column>
-                        <property name="text">
-                         <string>MAC</string>
-                        </property>
-                       </column>
-                      </widget>
+                      <layout class="QVBoxLayout" name="verticalLayout_39">
+                       <item>
+                        <widget class="QTableWidget" name="tableMachinesMachines">
+                         <property name="selectionMode">
+                          <enum>QAbstractItemView::SingleSelection</enum>
+                         </property>
+                         <property name="selectionBehavior">
+                          <enum>QAbstractItemView::SelectRows</enum>
+                         </property>
+                         <column>
+                          <property name="text">
+                           <string>Машина</string>
+                          </property>
+                         </column>
+                         <column>
+                          <property name="text">
+                           <string>Таблет IP</string>
+                          </property>
+                         </column>
+                         <column>
+                          <property name="text">
+                           <string>MAC</string>
+                          </property>
+                         </column>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="btnAdminInitKioskImage">
+                         <property name="toolTip">
+                          <string>Създаване или подмяна на таблет. Моля, поставете SD картата на новият таблет...</string>
+                         </property>
+                         <property name="text">
+                          <string>Инициализирай нов</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
                      </item>
                      <item>
                       <layout class="QVBoxLayout" name="verticalLayout_19">
@@ -334,7 +348,7 @@
                              </spacer>
                             </item>
                             <item>
-                             <widget class="QPushButton" name="pushButton">
+                             <widget class="QPushButton" name="btnAdminRefreshDB">
                               <property name="text">
                                <string>Опресни БД</string>
                               </property>

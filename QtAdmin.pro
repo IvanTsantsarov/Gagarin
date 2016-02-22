@@ -39,7 +39,8 @@ SOURCES += main.cpp\
     dialogprogress.cpp \
     plot.cpp \
     statistics.cpp \
-    mainwindow_tabchat.cpp
+    mainwindow_tabchat.cpp \
+    dialogcreatekiosk.cpp
 
 HEADERS  += mainwindow.h \
     dialoglogin.h \
@@ -62,13 +63,15 @@ HEADERS  += mainwindow.h \
     tools/qcustomplot.h \
     dialogprogress.h \
     plot.h \
-    statistics.h
+    statistics.h \
+    dialogcreatekiosk.h
 
 FORMS    += mainwindow.ui \
     dialoglogin.ui \
     tools/dialogwait.ui \
     dialogprint.ui \
-    dialogprogress.ui
+    dialogprogress.ui \
+    dialogcreatekiosk.ui
 
 DISTFILES += \
     etc/settings.ini \

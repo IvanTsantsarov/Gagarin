@@ -844,7 +844,8 @@ void MainWindow::adminMachinesUpdateTableIP()
     ui->widgetMachines->setEnabled(false);
 }
 
-void MainWindow::on_pushButton_clicked()
+
+void MainWindow::on_btnAdminRefreshDB_clicked()
 {
     adminMachinesUpdateTableIP();
 }
@@ -905,4 +906,12 @@ void MainWindow::on_editUsersPassGenerate_clicked()
     }
 
     ui->editUsersPass->setText(pass);
+}
+
+
+#include "dialogcreatekiosk.h"
+void MainWindow::on_btnAdminInitKioskImage_clicked()
+{
+    DialogCreateKiosk dlg(this);
+    dlg.exec();
 }

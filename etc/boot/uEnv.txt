@@ -1,0 +1,8 @@
+autoload=no
+ethaddr=BB:AA:DD:CC:00:FE
+fdt_high=ffffffff
+serverip=192.168.88.247
+dhcp
+bootargs=earlyprintk console=ttyS0,115200
+boot_tftp=dhcp; tftp 0x46000000 kiosk.img; bootm
+uenvcmd=run boot_tftp
