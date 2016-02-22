@@ -309,7 +309,7 @@ bool Common::fileWriteAll(QString path, QByteArray data)
     }
 
     QFileInfo fi(path);
-    return f.write(data) == fi.size();
+    return f.write(data) == data.size();
 }
 
 

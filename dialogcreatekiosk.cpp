@@ -132,12 +132,13 @@ void DialogCreateKiosk::on_timer_rw()
     {
         mTimer.stop();
         ui->progress->setFormat("Финализиране...");
+        ui->progress->setRange(0, 0);
         Common::messageLoop(3);
         startProcessing(false);
 
         // set mac address
         QString str = Common::fileReadAll(":etc/boot/uEnv.txt");
-        str.replace("BB:AA:DD:CC:00:FE", ui->editPass->text());
+        str = str.replace("00:00:00:00:00:00", ui->editMAC->text());
 
         if( !Common::exec("mkdir mnt"))
         {
@@ -145,16 +146,9 @@ void DialogCreateKiosk::on_timer_rw()
             return;
         }
 
-        if( !Common::execRoot(QString("mount %1 mnt").arg(mPathOF), mPass))
+        if( !Common::execRoot(QString("mount -o umask=000,dmask=000 %1 mnt").arg(mPathOF), mPass))
         {
             CommonGUI::showError("Възникна грешка при монтирането на:" + mPathOF);
-            return;
-        }
-
-        QString userName = qgetenv("USER");
-        if( !Common::execRoot(QString("chown %1 -R mnt").arg(userName), mPass))
-        {
-            CommonGUI::showError("Неуспешно сменянето на правата монтираната SD карта");
             return;
         }
 

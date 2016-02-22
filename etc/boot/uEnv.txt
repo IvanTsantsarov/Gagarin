@@ -1,5 +1,5 @@
 autoload=no
-ethaddr=BB:AA:DD:CC:00:FE
+ethaddr=00:00:00:00:00:00
 fdt_high=ffffffff
 serverip=192.168.88.247
 dhcp
