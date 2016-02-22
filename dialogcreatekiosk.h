@@ -24,6 +24,7 @@ class DialogCreateKiosk : public QDialog
     bool mIsWorking;
 
     void startProcessing(bool isStart = true);
+    bool changeMAC();
 public:
     explicit DialogCreateKiosk(QWidget *parent = 0);
     ~DialogCreateKiosk();
@@ -33,6 +34,8 @@ private slots:
     void on_btnBuild_clicked();
 
     void on_timer_rw();
+
+    void on_btnChangeMac_clicked();
 
 private:
     Ui::DialogCreateKiosk *ui;

@@ -17,7 +17,7 @@ DialogCreateKiosk::DialogCreateKiosk(QWidget *parent) :
     foreach (QString s, lsPart)
     {
         s = s.mid(s.indexOf('s'));
-        if( index++ < 2 || s.isEmpty() )
+        if( index++ < 2 || s.isEmpty() || (s.left(3) == "sda") )
             continue;
         ui->comboSD->addItem(s.toUpper());
     }
@@ -45,15 +45,23 @@ void DialogCreateKiosk::startProcessing(bool isStart)
 {
     if( isStart )
     {
+        mPathOF = QString("/dev/%1").arg(ui->comboSD->currentText().toLower());
+        mPass = ui->editPass->text();
+
+        // double protection
+        if( !CommonGUI::showQuestion( QString("Сигурни ли сте, че искате да запишете имидж на у-во %1 ? При грешен избор на у-во, това може да УНИЩОЖИ текущият Ви дял!").arg(mPathOF) ))
+            return;
+
+        if( !CommonGUI::showQuestion( QString("Моля потвърдете презапис на у-во %1.. ").arg(mPathOF) ))
+            return;
+
+
         if( ui->editPass->text().trimmed().isEmpty() )
         {
             CommonGUI::showError("Root паролата е задължителна!");
             ui->editPass->setFocus();
             return;
         }
-
-        mPathOF = QString("/dev/%1").arg(ui->comboSD->currentText().toLower());
-        mPass = ui->editPass->text();
 
         if( !Common::execRoot("umount " + mPathOF, mPass))
         {
@@ -110,12 +118,54 @@ void DialogCreateKiosk::startProcessing(bool isStart)
     ui->widgetParams->setEnabled(!mIsWorking);
 }
 
+
 void DialogCreateKiosk::on_btnBuild_clicked()
 {
     if( mIsWorking )
         startProcessing(false);
     else
+    {
         startProcessing(true);
+    }
+}
+
+bool DialogCreateKiosk::changeMAC()
+{
+    // set mac address
+    QString str = Common::fileReadAll(":etc/boot/uEnv.txt");
+    str = str.replace("00:00:00:00:00:00", ui->editMAC->text());
+
+    if( !Common::exec("mkdir mnt"))
+    {
+        CommonGUI::showError("Възникна грешка при създаване на временна директория mnt!");
+        return false;
+    }
+
+    if( !Common::execRoot(QString("mount -o umask=000,dmask=000 %1 mnt").arg(mPathOF), mPass))
+    {
+        CommonGUI::showError("Възникна грешка при монтирането на:" + mPathOF);
+        return false;
+    }
+
+    if( !Common::fileWriteAll("mnt/uEnv.txt", str.toLatin1()) )
+    {
+        CommonGUI::showError("Възникна презаписването на файл: mnt/uEnv.txt");
+        return false;
+    }
+
+    if( !Common::execRoot(QString("umount %1").arg(mPathOF), mPass))
+    {
+        CommonGUI::showError("Възникна грешка при демонтирането SD-картата");
+        return false;
+    }
+
+    if( !Common::exec("rmdir mnt"))
+    {
+        CommonGUI::showError("Възникна грешка при изтриване на временната директория mnt");
+        return false;
+    }
+
+    return true;
 }
 
 void DialogCreateKiosk::on_timer_rw()
@@ -136,40 +186,23 @@ void DialogCreateKiosk::on_timer_rw()
         Common::messageLoop(3);
         startProcessing(false);
 
-        // set mac address
-        QString str = Common::fileReadAll(":etc/boot/uEnv.txt");
-        str = str.replace("00:00:00:00:00:00", ui->editMAC->text());
-
-        if( !Common::exec("mkdir mnt"))
-        {
-            CommonGUI::showError("Възникна грешка при създаване на временна директория mnt!");
-            return;
-        }
-
-        if( !Common::execRoot(QString("mount -o umask=000,dmask=000 %1 mnt").arg(mPathOF), mPass))
-        {
-            CommonGUI::showError("Възникна грешка при монтирането на:" + mPathOF);
-            return;
-        }
-
-        if( !Common::fileWriteAll("mnt/uEnv.txt", str.toLatin1()) )
-        {
-            CommonGUI::showError("Възникна презаписването на файл: mnt/uEnv.txt");
-            return;
-        }
-
-        if( !Common::execRoot(QString("umount %1").arg(mPathOF), mPass))
-        {
-            CommonGUI::showError("Възникна грешка при демонтирането SD-картата");
-            return;
-        }
-
-        if( !Common::exec("rmdir mnt"))
-        {
-            CommonGUI::showError("Възникна грешка при изтриване на временната директория mnt");
-            return;
-        }
-
-        CommonGUI::showInfo("SD картата е инициализирана успешно!");
+        if( changeMAC() )
+            CommonGUI::showInfo("SD картата е инициализирана успешно!");
     }
+}
+
+void DialogCreateKiosk::on_btnChangeMac_clicked()
+{
+
+    mPathOF = QString("/dev/%1").arg(ui->comboSD->currentText().toLower());
+    mPass = ui->editPass->text();
+
+    if( !Common::execRoot("umount " + mPathOF, mPass))
+    {
+        CommonGUI::showError("Неуспешно демонтиране на у-вото");
+        return;
+    }
+
+    if( changeMAC() )
+        CommonGUI::showError("MAC адреса сменен успешно!");
 }

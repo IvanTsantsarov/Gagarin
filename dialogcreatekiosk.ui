@@ -86,22 +86,12 @@
      <item>
       <layout class="QHBoxLayout" name="horizontalLayout_3">
        <item>
-        <spacer name="horizontalSpacer">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
+        <widget class="QPushButton" name="btnChangeMac">
+         <property name="toolTip">
+          <string>Смени само MAC адреса без да записваш имидж</string>
          </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>40</width>
-           <height>20</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item>
-        <widget class="QPushButton" name="btnQuit">
          <property name="text">
-          <string>Изход</string>
+          <string>Смени MAC</string>
          </property>
         </widget>
        </item>
@@ -113,17 +103,11 @@
         </widget>
        </item>
        <item>
-        <spacer name="horizontalSpacer_2">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
+        <widget class="QPushButton" name="btnQuit">
+         <property name="text">
+          <string>Изход</string>
          </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>40</width>
-           <height>20</height>
-          </size>
-         </property>
-        </spacer>
+        </widget>
        </item>
       </layout>
      </item>
@@ -136,7 +120,6 @@
   <tabstop>comboSD</tabstop>
   <tabstop>editMAC</tabstop>
   <tabstop>btnBuild</tabstop>
-  <tabstop>btnQuit</tabstop>
  </tabstops>
  <resources/>
  <connections/>
