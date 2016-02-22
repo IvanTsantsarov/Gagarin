@@ -281,13 +281,12 @@ bool Common::execRoot(QString cmd, QString pass, int msecTimeout)
 
     buffer.append(process2.readAll());
 
-    /*
     if( !result )
     {
         qDebug() << "Process 2 error:" << process2.errorString();
-        return false;
+        // return false;
     }
-    */
+
 
     qDebug() << QString::fromLatin1(buffer) << "Process 2 error:" << process2.errorString();
 

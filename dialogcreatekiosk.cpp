@@ -27,10 +27,12 @@ DialogCreateKiosk::DialogCreateKiosk(QWidget *parent) :
     ui->editPass->setEchoMode(QLineEdit::Password);
     ui->editMAC->setInputMask("HH:HH:HH:HH:HH:HH;_");
     ui->progress->setFormat("Натиснете “Създай!“");
+    QObject::connect(&mTimer, SIGNAL(timeout()), this, SLOT(on_timer_rw()) );
 }
 
 DialogCreateKiosk::~DialogCreateKiosk()
 {
+    QObject::disconnect(&mTimer, SLOT(timeout()) );
     delete ui;
 }
 
@@ -90,20 +92,19 @@ void DialogCreateKiosk::startProcessing(bool isStart)
         mFileSZ = 0;
         mFileBuffer.resize(mFileBS);
         mFileSZEnd = ifSize;
-        connect(&mTimer, SIGNAL(timeout()), SLOT(on_timer_rw()) );
-        mTimer.start(1);
 
+        mIsWorking = true;
+        mTimer.start(1);
     }else
     {
+        mIsWorking = false;
+        mTimer.stop();
         mIF.close();
         mOF.close();
-        disconnect(&mTimer, SLOT(on_timer_rw()) );
         ui->progress->setFormat("Натиснете “Създай!“");
         ui->progress->setRange(0, 100);
         ui->btnBuild->setText("Създай!");
     }
-
-    mIsWorking = isStart;
 
     ui->btnQuit->setEnabled(!mIsWorking);
     ui->widgetParams->setEnabled(!mIsWorking);
@@ -119,6 +120,9 @@ void DialogCreateKiosk::on_btnBuild_clicked()
 
 void DialogCreateKiosk::on_timer_rw()
 {
+    if( !mIsWorking)
+        return;
+
     qint64 rsz = mIF.read(mFileBuffer.data(), mFileBS);
     mFileSZ += mOF.write(mFileBuffer.data(), rsz);
     ui->progress->setValue(mFileSZ);
@@ -126,6 +130,7 @@ void DialogCreateKiosk::on_timer_rw()
 
     if( mFileSZ >= mFileSZEnd )
     {
+        mTimer.stop();
         ui->progress->setFormat("Финализиране...");
         Common::messageLoop(3);
         startProcessing(false);
@@ -143,6 +148,13 @@ void DialogCreateKiosk::on_timer_rw()
         if( !Common::execRoot(QString("mount %1 mnt").arg(mPathOF), mPass))
         {
             CommonGUI::showError("Възникна грешка при монтирането на:" + mPathOF);
+            return;
+        }
+
+        QString userName = qgetenv("USER");
+        if( !Common::execRoot(QString("chown %1 -R mnt").arg(userName), mPass))
+        {
+            CommonGUI::showError("Неуспешно сменянето на правата монтираната SD карта");
             return;
         }
 
