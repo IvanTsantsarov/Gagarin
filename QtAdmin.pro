@@ -6,6 +6,12 @@
 
 QT       += core gui sql printsupport network
 
+CONFIG(debug,debug|release) {
+        DESTDIR = ../QtAdminBuild/debug
+}else{
+        DESTDIR = ../QtAdminBuild/release
+}
+
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 

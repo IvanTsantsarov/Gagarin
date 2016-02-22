@@ -2,7 +2,8 @@
 #define DIALOGCREATEKIOSK_H
 
 #include <QDialog>
-#include <QProcess>
+#include <QTimer>
+#include <QFile>
 
 namespace Ui {
 class DialogCreateKiosk;
@@ -12,16 +13,26 @@ class DialogCreateKiosk : public QDialog
 {
     Q_OBJECT
 
-    QProcess mProcess;
+    QString mPathOF, mPass;
+    QFile mIF, mOF;
+    qint64 mFileBS;
+    qint64 mFileSZ, mFileSZEnd;
+    QByteArray mFileBuffer;
+
+
+    QTimer mTimer;
     bool mIsWorking;
+
+    void startProcessing(bool isStart = true);
 public:
     explicit DialogCreateKiosk(QWidget *parent = 0);
     ~DialogCreateKiosk();
 
 private slots:
     void on_btnQuit_clicked();
-
     void on_btnBuild_clicked();
+
+    void on_timer_rw();
 
 private:
     Ui::DialogCreateKiosk *ui;

@@ -236,6 +236,70 @@ QString Common::fileReadAll(QString path)
     return text;
 }
 
+qint64 Common::fileGetSize(QString path)
+{
+    QFile f(path);
+    return f.size();
+}
+
+void Common::messageLoop(int count)
+{
+    for( int i = 0; i < count; i ++)
+        QApplication::processEvents();
+}
+
+bool Common::exec(QString cmd, int msecTimeout)
+{
+    QProcess process;
+    process.start(cmd);
+    if( !process.waitForFinished(msecTimeout))
+        return false;
+    return true;
+
+}
+
+bool Common::execRoot(QString cmd, QString pass, int msecTimeout)
+{
+    QProcess process1;
+    QProcess process2;
+
+    process1.setStandardOutputProcess(&process2);
+
+    process1.start("echo " + pass);
+    process2.start("sudo -S " + cmd);
+    process2.setProcessChannelMode(QProcess::ForwardedChannels);
+
+    // Wait for it to start
+    if(!process1.waitForStarted())
+        return 0;
+
+    bool result = false;
+    QByteArray buffer;
+    // To be fair: you only need to wait here for a bit with shutdown,
+    // but I will still leave the rest here for a generic solution
+    while( (result = process2.waitForFinished()) );
+
+    buffer.append(process2.readAll());
+
+    /*
+    if( !result )
+    {
+        qDebug() << "Process 2 error:" << process2.errorString();
+        return false;
+    }
+    */
+
+    qDebug() << QString::fromLatin1(buffer) << "Process 2 error:" << process2.errorString();
+
+    return true;
+}
+
+bool Common::fileIsExist(QString path)
+{
+    QFile f(path);
+    return f.exists();
+}
+
 bool Common::fileWriteAll(QString path, QByteArray data)
 {
     QFile f(path);

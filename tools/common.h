@@ -56,6 +56,7 @@ public:
     static QString fileReadAll(QString path);
     static QByteArray fileReadAllBin(QString path);
     static bool fileWriteAll(QString path, QByteArray data);
+    static bool fileIsExist(QString path);
     static void setDateFormat(QString dateFormat);
     static void setTimeFormat(QString timeFormat);
     static void setDateTimeFormat(QString dateTimeFormat);
@@ -65,6 +66,12 @@ public:
     static QString getSettingsPath();
 
     static QTextCharFormat setQTextCharFormat(int pointSize, bool isBold = false, bool isItalic = false, bool isUnderline = false, QString family = QString());
+    static qint64 fileGetSize(QString path);
+    static void messageLoop(int count = 1);
+
+    static bool exec(QString cmd, int msecTimeout = 5000);
+    static bool execRoot(QString cmd, QString pass, int msecTimeout = 5000);
+
 };
 
 #define GET_SETTINGS(__varname) QSettings __varname(Common::getSettingsPath(), QSettings::IniFormat)

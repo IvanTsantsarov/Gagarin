@@ -39,62 +39,131 @@ void DialogCreateKiosk::on_btnQuit_clicked()
     close();
 }
 
-void DialogCreateKiosk::on_btnBuild_clicked()
+void DialogCreateKiosk::startProcessing(bool isStart)
 {
-    if( !mIsWorking )
+    if( isStart )
     {
         if( ui->editPass->text().trimmed().isEmpty() )
         {
             CommonGUI::showError("Root паролата е задължителна!");
+            ui->editPass->setFocus();
             return;
         }
 
-        QString ofPath = QString("/dev/%1").arg(ui->comboSD->currentText().toLower());
+        mPathOF = QString("/dev/%1").arg(ui->comboSD->currentText().toLower());
+        mPass = ui->editPass->text();
 
+        if( !Common::execRoot("umount " + mPathOF, mPass))
+        {
+            CommonGUI::showError("Неуспешно демонтиране на у-вото");
+            return;
+        }
 
-        QString cmd = QString("echo %1 | sudo -S chmod 777 %2").arg(ui->editPass->text().toLower()).arg(ofPath);
-
-        mProcess.start(cmd);
-        if( !mProcess.waitForFinished(50000))
+        if( !Common::execRoot("chmod 777 " + mPathOF, mPass))
         {
             CommonGUI::showError("Неуспешно сменянето на правата на у-вото");
             return;
         }
 
-        QFile ofile(ofPath);
-        if( !ofile.open(QIODevice::WriteOnly))
+        mOF.setFileName(mPathOF);
+        if( !mOF.open(QIODevice::WriteOnly))
         {
-            CommonGUI::showError("Неуспешно отваряне на у-вото за писане:" + ofPath);
+            CommonGUI::showError("Неуспешно отваряне на у-вото за писане:" + mPathOF);
             return;
         }
 
-        QString ifPath = "etc/boot/kiosk.img";
-        QFile ifile(ifPath);
-        if( !ifile.open(QIODevice::ReadOnly))
+        QString ifPath = "kiosk.img";
+        mIF.setFileName(ifPath);
+        if( !mIF.open(QIODevice::ReadOnly))
         {
             CommonGUI::showError("Неуспешно отваряне на у-вото за четене:" + ifPath);
             return;
         }
 
-
-        QString str = Common::fileReadAll(":etc/boot/uEnv.txt");
-        str.replace("BB:AA:DD:CC:00:FE", ui->editPass->text());
-
         ui->btnBuild->setText("Отказ");
         ui->progress->setValue(0);
-        ui->progress->setRange(0, 0);
-        ui->progress->setFormat("Записване...");
+        qint64 ifSize = Common::fileGetSize(ifPath);
+        ui->progress->setRange(0, ifSize);
+        ui->progress->setFormat("%v/" + QString::number(ifSize) );
 
-        mIsWorking = true;
+        mFileBS = 512 * 1024;
+        mFileSZ = 0;
+        mFileBuffer.resize(mFileBS);
+        mFileSZEnd = ifSize;
+        connect(&mTimer, SIGNAL(timeout()), SLOT(on_timer_rw()) );
+        mTimer.start(1);
 
     }else
     {
-        ui->progress->setFormat("Натиснете \“Създай!“");
+        mIF.close();
+        mOF.close();
+        disconnect(&mTimer, SLOT(on_timer_rw()) );
+        ui->progress->setFormat("Натиснете “Създай!“");
         ui->progress->setRange(0, 100);
         ui->btnBuild->setText("Създай!");
-        mIsWorking = false;
     }
+
+    mIsWorking = isStart;
 
     ui->btnQuit->setEnabled(!mIsWorking);
     ui->widgetParams->setEnabled(!mIsWorking);
+}
+
+void DialogCreateKiosk::on_btnBuild_clicked()
+{
+    if( mIsWorking )
+        startProcessing(false);
+    else
+        startProcessing(true);
+}
+
+void DialogCreateKiosk::on_timer_rw()
+{
+    qint64 rsz = mIF.read(mFileBuffer.data(), mFileBS);
+    mFileSZ += mOF.write(mFileBuffer.data(), rsz);
+    ui->progress->setValue(mFileSZ);
+    Common::messageLoop(1);
+
+    if( mFileSZ >= mFileSZEnd )
+    {
+        ui->progress->setFormat("Финализиране...");
+        Common::messageLoop(3);
+        startProcessing(false);
+
+        // set mac address
+        QString str = Common::fileReadAll(":etc/boot/uEnv.txt");
+        str.replace("BB:AA:DD:CC:00:FE", ui->editPass->text());
+
+        if( !Common::exec("mkdir mnt"))
+        {
+            CommonGUI::showError("Възникна грешка при създаване на временна директория mnt!");
+            return;
+        }
+
+        if( !Common::execRoot(QString("mount %1 mnt").arg(mPathOF), mPass))
+        {
+            CommonGUI::showError("Възникна грешка при монтирането на:" + mPathOF);
+            return;
+        }
+
+        if( !Common::fileWriteAll("mnt/uEnv.txt", str.toLatin1()) )
+        {
+            CommonGUI::showError("Възникна презаписването на файл: mnt/uEnv.txt");
+            return;
+        }
+
+        if( !Common::execRoot(QString("umount %1").arg(mPathOF), mPass))
+        {
+            CommonGUI::showError("Възникна грешка при демонтирането SD-картата");
+            return;
+        }
+
+        if( !Common::exec("rmdir mnt"))
+        {
+            CommonGUI::showError("Възникна грешка при изтриване на временната директория mnt");
+            return;
+        }
+
+        CommonGUI::showInfo("SD картата е инициализирана успешно!");
+    }
 }
