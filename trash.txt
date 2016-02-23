@@ -96,3 +96,20 @@ do {
             Common::printError( QString("PLot::redrawTrends(): Serie %1 differs in count from others (%2 != %3)!").arg(ti).arg(datax.count()).arg(mData[ti].count()) );
             return false;
         }
+
+
+// calculate pi
+
+    bool isMinus = false;
+    long double sum = 0.0;
+    long double div = 1.0;
+    quint64 i;
+    for( i = 0; i < 1000000000; i ++)
+    {
+        sum += (isMinus ? -4/div : 4/div);
+        div += 2.0;
+        isMinus = !isMinus;
+    }
+
+    QString rs = QString("Pi for %1 = %2").arg(i).arg(sum, 1, 'g', 12);
+    Common::printInfo(rs);
