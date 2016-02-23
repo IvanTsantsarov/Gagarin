@@ -72,6 +72,8 @@ public:
     static bool exec(QString cmd, int msecTimeout = 5000);
     static bool execRoot(QString cmd, QString pass, int msecTimeout = 5000);
 
+    static int randInt(int minValue, int maxValue);
+
 };
 
 #define GET_SETTINGS(__varname) QSettings __varname(Common::getSettingsPath(), QSettings::IniFormat)

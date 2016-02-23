@@ -37,6 +37,10 @@ private slots:
 
     void on_btnChangeMac_clicked();
 
+    void on_checkShowPass_clicked();
+
+    void on_btnMacGen_clicked();
+
 private:
     Ui::DialogCreateKiosk *ui;
 };

@@ -206,3 +206,26 @@ void DialogCreateKiosk::on_btnChangeMac_clicked()
     if( changeMAC() )
         CommonGUI::showError("MAC адреса сменен успешно!");
 }
+
+void DialogCreateKiosk::on_checkShowPass_clicked()
+{
+    if( ui->checkShowPass->isChecked() )
+    ui->editPass->setEchoMode(QLineEdit::Normal);
+        else
+    ui->editPass->setEchoMode(QLineEdit::Password);
+}
+
+void DialogCreateKiosk::on_btnMacGen_clicked()
+{
+    QString macAddr;
+    // generate random mac
+    for( int i = 0; i < 6; i ++)
+    {
+        QString sd = QString("%1").arg(Common::randInt(0, 255), 2, 16, QChar('0'));
+        macAddr.append(sd.toUpper());
+        if( i != 5)
+            macAddr.append(":");
+    }
+
+    ui->editMAC->setText(macAddr);
+}

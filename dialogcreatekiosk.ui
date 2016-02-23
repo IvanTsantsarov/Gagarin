@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>400</width>
-    <height>199</height>
+    <height>201</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -68,6 +68,20 @@
             </property>
             <property name="text">
              <string>BB:AA:DD:CC:00:FE</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="2">
+           <widget class="QPushButton" name="btnMacGen">
+            <property name="text">
+             <string>Генерирай</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="2">
+           <widget class="QCheckBox" name="checkShowPass">
+            <property name="text">
+             <string>покажи</string>
             </property>
            </widget>
           </item>

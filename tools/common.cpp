@@ -385,3 +385,9 @@ QTextCharFormat Common::setQTextCharFormat(int pointSize, bool isBold, bool isIt
     return fmt;
 }
 
+
+int Common::randInt(int minValue, int maxValue)
+{
+    float randVal = rand();
+    return (maxValue - minValue) * randVal / RAND_MAX + minValue;
+}
