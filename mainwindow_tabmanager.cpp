@@ -17,11 +17,17 @@ void MainWindow::tabManager_init()
 
 void MainWindow::tabManager_finish()
 {
-    delete mSimulation;
-    mSimulation = NULL;
+    if( mSimulation )
+    {
+        delete mSimulation;
+        mSimulation = nullptr;
+    }
 
-    delete mStat;
-    mStat = NULL;
+    if( mStat )
+    {
+        delete mStat;
+        mStat = nullptr;
+    }
 }
 
 void MainWindow::on_radioManagerMachine_toggled(bool checked)

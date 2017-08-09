@@ -37,12 +37,12 @@ class MainWindow : public QMainWindow
 
     DialogLogin mLogin;
     QString mIconPath;
-    SuggestList* mSuggests;
-    Highlighter* mSqlHighlite;
-    QLineEdit* mStatusEdit;
-    Simulation* mSimulation;
-    Statistics* mStat;
-    QTimer* mTimerChat;
+    SuggestList* mSuggests = nullptr;
+    Highlighter* mSqlHighlite = nullptr;
+    QLineEdit* mStatusEdit = nullptr;
+    Simulation* mSimulation = nullptr;
+    Statistics* mStat = nullptr;
+    QTimer* mTimerChat = nullptr;
 
     bool mPlotSelectAll, mSimulateSelectAll;
 
