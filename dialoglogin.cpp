@@ -37,10 +37,10 @@ UserType DialogLogin::login(QString name, QString pass)
     QString passHash = QString( QCryptographicHash::hash(pass.toUtf8(), QCryptographicHash::Md5).toHex() );
     SqlResult r = gpSql->queryFast( "SELECT id_user_type, is_deleted FROM \"user\" WHERE name=? AND pass=?", Sql::ARGS2(name, passHash) );
     if( r.isError() )
-    {
-        CommonGUI::showError("Възникна грешка при достъпа до базите данни. Моля опитайте отново или поискайте помощ от Администратора.");
-        return uNobody;
-    }
+	{
+		CommonGUI::showError("Възникна грешка при достъпа до базите данни. Моля опитайте отново или поискайте помощ от Администратора.");
+		return uNobody;
+	}
 
     if( r.rowsCount() < 1)
     {
@@ -54,7 +54,7 @@ UserType DialogLogin::login(QString name, QString pass)
         return uNobody;
     }
 
-    mUserType = (UserType)r.byIndex(0).toInt();
+	mUserType = (UserType)r.byIndex(0).toInt();
     mUserName = name;
     return mUserType;
 }

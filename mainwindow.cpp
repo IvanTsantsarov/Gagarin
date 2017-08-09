@@ -108,21 +108,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
     tabChat_init();
 
-    bool isMinus = false;
-    long double sum = 0.0;
-    long double div = 1.0;
-    quint64 i;
-    for( i = 0; i < 1000000000; i ++)
-    {
-        sum += (isMinus ? -4/div : 4/div);
-        div += 2.0;
-        isMinus = !isMinus;
-    }
-
-    QString rs = QString("Pi for %1 = %2").arg(i).arg(sum, 1, 'g', 12);
-    Common::printInfo(rs);
-
-    // ui->groupTask->setEnabled(false);
+   // ui->groupTask->setEnabled(false);
 }
 
 
